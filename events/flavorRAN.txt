@@ -1250,8 +1250,18 @@ country_event = {
 	id = flavor_ran.43
 	title = flavor_ran.43.t
 	desc = {
-		trigger = { NOT = { owns = 151 } }
+		trigger = {
+			NOT = { owns = 151 }
+			151 = { NOT = { controlled_by = ROOT } }
+		}
 		desc = flavor_ran.43.desc
+	}
+	desc = {
+		trigger = {
+			NOT = { owns = 151 }
+			151 = { controlled_by = ROOT }
+		}
+		desc = flavor_ran.43.desc_occupied
 	}
 	desc = {
 		trigger = { owns = 151 }
@@ -1310,6 +1320,19 @@ country_event = {
 			change_variable = { which = ran_own_will value = 2 }
 		}
 		ai_chance = { factor = 20 }
+	}
+	option = {		#The city fell before Yukari's offer arrived
+		name = flavor_ran.43.c
+		trigger = { 151 = { controlled_by = ROOT } }
+		add_prestige = 25
+		add_country_modifier = {
+			name = ran_we_have_the_keys
+			duration = 3650
+		}
+		hidden_effect = {
+			change_variable = { which = ran_own_will value = 2 }
+		}
+		ai_chance = { factor = 40 }
 	}
 }
 
@@ -2367,7 +2390,13 @@ country_event = {
 
 	immediate = {
 		hidden_effect = {
-			ran_open_yukari_gap = yes		#extra gaps by will; the wave's own comes last and becomes ran_new_gap
+			#Record only locations successfully selected for this final wave.
+			every_province = {
+				limit = { has_province_flag = ran_final_wave_gap }
+				clr_province_flag = ran_final_wave_gap
+			}
+			set_country_flag = ran_record_final_wave_gaps
+			ran_open_yukari_gap = yes
 			if = {
 				limit = { NOT = { check_variable = { which = ran_own_will value = 11 } } }
 				ran_open_yukari_gap = yes
@@ -2377,22 +2406,23 @@ country_event = {
 				ran_open_yukari_gap = yes
 			}
 			ran_loyalist_reinforcement_wave = { army = ran_spawn_yukaris_own_here }
+			clr_country_flag = ran_record_final_wave_gaps
 		}
 	}
 
 	option = {
 		name = flavor_ran.77.a
 		custom_tooltip = RAN_loyalist_wave_3_tt
-		if = {
-			limit = { check_variable = { which = ran_own_will value = 11 } }
-			custom_tooltip = RAN_two_gaps_opened_tt
+		custom_tooltip = RAN_final_wave_gaps_tt
+		every_province = {
+			limit = { has_province_flag = ran_final_wave_gap }
+			custom_tooltip = RAN_final_wave_gap_location_tt
 		}
-		else_if = {
-			limit = { check_variable = { which = ran_own_will value = 8 } }
-			custom_tooltip = RAN_three_gaps_opened_tt
-		}
-		else = {
-			custom_tooltip = RAN_four_gaps_opened_tt
+		hidden_effect = {
+			every_province = {
+				limit = { has_province_flag = ran_final_wave_gap }
+				clr_province_flag = ran_final_wave_gap
+			}
 		}
 	}
 }
