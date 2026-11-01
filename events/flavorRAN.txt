@@ -665,57 +665,29 @@ country_event = {
 	}
 }
 
-#The Boundary Moves (RAN_boundary_of_the_empire)
+#Friends Among Princes (RAN_charm_the_electors)
 country_event = {
 	id = flavor_ran.23
 	title = flavor_ran.23.t
-	desc = {
-		trigger = { hre_size = 1 }
-		desc = flavor_ran.23.desc
-	}
-	desc = {
-		trigger = { NOT = { hre_size = 1 } }
-		desc = flavor_ran.23.desc_gone
-	}
+	desc = flavor_ran.23.desc
 	picture = YUKARI2_eventPicture
-
 	is_triggered_only = yes
-
-	option = {		#Yukari redraws the border
+	option = {
 		name = flavor_ran.23.a
-		trigger = { hre_size = 1 }
-		set_in_empire = yes
-		add_prestige = 25
-	}
-	option = {		#The Empire is gone: claims on German provinces next to us
-		name = flavor_ran.23.b
-		trigger = { NOT = { hre_size = 1 } }
-		custom_tooltip = RAN_boundary_gone_claims_tt
-		hidden_effect = {
-			every_province = {
-				limit = {
-					OR = {
-						region = north_german_region
-						region = south_german_region
-					}
-					NOT = { owned_by = ROOT }
-					NOT = { is_core = ROOT }
-					any_neighbor_province = { owned_by = ROOT }
-				}
-				add_permanent_claim = ROOT
-			}
-		}
-		add_prestige = 25
+		add_country_modifier = { name = ran_electors_favour duration = -1 }
 	}
 }
 
-#The Old Crown (RAN_empress_of_the_hre). A non-Christian can't be Emperor, so: rule through a charmed Emperor (a),
-#or dissolve the Empire with the charmed electors behind us (c). b: the Empire is already gone. d: we are somehow Emperor already.
+#The Emperor's Guest (RAN_empress_of_the_hre). Eligibility is earned by the mission.
 country_event = {
 	id = flavor_ran.24
 	title = flavor_ran.24.t
 	desc = {
-		trigger = { hre_size = 1 }
+		trigger = { hre_size = 1 has_country_flag = ran_conquest_offer }
+		desc = flavor_ran.24.desc_war
+	}
+	desc = {
+		trigger = { hre_size = 1 NOT = { has_country_flag = ran_conquest_offer } }
 		desc = flavor_ran.24.desc
 	}
 	desc = {
@@ -723,112 +695,76 @@ country_event = {
 		desc = flavor_ran.24.desc_gone
 	}
 	picture = GENSOKYOTHRONE_eventPicture
-
 	is_triggered_only = yes
-
-	immediate = {
-		hidden_effect = {
-			if = {
-				limit = { hre_size = 1 }
-				emperor = { save_event_target_as = ran_old_crown_emperor }
-			}
-		}
-	}
-
-	option = {		#Rule from behind the throne
+	option = {
 		name = flavor_ran.24.a
-		trigger = {
-			hre_size = 1
-			is_emperor = no
-			emperor = {
-				OR = {
-					AND = {
-						has_country_flag = ran_fox_charmed
-						has_opinion = { who = ROOT value = 150 }
-					}
-					alliance_with = ROOT
-					is_subject_of = ROOT
-				}
-			}
-		}
+		trigger = { hre_size = 1 has_country_flag = ran_patron_offer }
 		set_country_flag = ran_protector_of_the_empire
-		add_country_modifier = {
-			name = ran_protector_of_the_empire
-			duration = -1
-		}
-		add_prestige = 50
-		if = {
-			limit = {
-				event_target:ran_old_crown_emperor = {
-					NOT = { alliance_with = ROOT }
-					NOT = { is_subject_of = ROOT }
-				}
-			}
-			create_alliance = event_target:ran_old_crown_emperor
+		add_country_modifier = { name = ran_protector_of_the_empire duration = -1 }
+		hidden_effect = {
+			clr_country_flag = ran_patron_offer
+			clr_country_flag = ran_conquest_offer
 		}
 		ai_chance = { factor = 60 }
 	}
-	option = {		#Break the old crown: the charmed electors stand with us, then the Empire is dissolved
+	option = {
 		name = flavor_ran.24.c
-		trigger = {
-			hre_size = 1
-			is_emperor = no
-			calc_true_if = {
-				all_elector = {
-					has_country_flag = ran_fox_charmed
-				}
-				amount = 5
-			}
-			army_strength = {
-				who = emperor
-				value = 3
-			}
-		}
-		custom_tooltip = RAN_charmed_electors_ally_tt
-		hidden_effect = {
-			every_elector = {
-				limit = {
-					has_country_flag = ran_fox_charmed
-					NOT = { alliance_with = ROOT }
-					NOT = { is_subject_of = ROOT }
-				}
-				create_alliance = ROOT
-			}
-		}
+		trigger = { hre_size = 1 has_country_flag = ran_conquest_offer }
 		dismantle_hre = yes
-		add_prestige = 100
+		set_country_flag = ran_broke_the_empire
+		add_country_modifier = { name = ran_breaker_of_the_empire duration = -1 }
 		give_claims = { region = north_german_region }
 		give_claims = { region = south_german_region }
+		add_prestige = 50
+		hidden_effect = {
+			clr_country_flag = ran_patron_offer
+			clr_country_flag = ran_conquest_offer
+		}
 		ai_chance = { factor = 40 }
 	}
-	option = {		#No Empire left to rule
+	option = {
 		name = flavor_ran.24.b
 		trigger = { NOT = { hre_size = 1 } }
-		add_prestige = 50
+		set_country_flag = ran_broke_the_empire
+		add_country_modifier = { name = ran_breaker_of_the_empire duration = -1 }
 		give_claims = { region = north_german_region }
 		give_claims = { region = south_german_region }
-	}
-	option = {		#Already Emperor (should not happen to a non-Christian, kept so the event always has an option)
-		name = flavor_ran.24.d
-		trigger = {
-			hre_size = 1
-			is_emperor = yes
-		}
-		add_imperial_influence = 25
 		add_prestige = 50
+		hidden_effect = {
+			clr_country_flag = ran_patron_offer
+			clr_country_flag = ran_conquest_offer
+		}
 	}
 }
 
-#Crowned at Aachen (RAN_mistress_of_europe)
+#First Among Crowns (RAN_mistress_of_europe)
 country_event = {
 	id = flavor_ran.25
 	title = flavor_ran.25.t
 	desc = {
-		trigger = { hre_size = 1 }
+		trigger = {
+			hre_size = 1
+			emperor = { alliance_with = ROOT }
+			calc_true_if = {
+				all_country = { ran_friendly_german_prince = yes }
+				amount = 4
+			}
+		}
 		desc = flavor_ran.25.desc
 	}
 	desc = {
-		trigger = { NOT = { hre_size = 1 } }
+		trigger = {
+			NOT = {
+				AND = {
+					hre_size = 1
+					emperor = { alliance_with = ROOT }
+					calc_true_if = {
+						all_country = { ran_friendly_german_prince = yes }
+						amount = 4
+					}
+				}
+			}
+		}
 		desc = flavor_ran.25.desc_gone
 	}
 	picture = HRE_eventPicture

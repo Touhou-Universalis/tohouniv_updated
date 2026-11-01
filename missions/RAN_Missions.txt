@@ -136,6 +136,9 @@ ran_slot1_russian_lands = {
 			give_claims = { area = vologda_area }
 			give_claims = { area = moscow_area }
 			give_claims = { area = yaroslavl_area }
+			give_claims = { area = kazan_area }
+			give_claims = { area = samara_area }
+			give_claims = { area = volga_area }
 		}
 	}
 
@@ -796,174 +799,95 @@ ran_slot2_north_and_west = {
 		}
 	}
 
-	RAN_boundary_of_the_empire = {
-		icon = mission_pf_map_table
-		required_missions = { RAN_great_embassy RAN_commonwealth }
-		position = 9
+	RAN_charm_the_electors = {
+		icon = mission_rb_control_electors
+		required_missions = { RAN_great_embassy RAN_bohemia }
+		position = 10
 		provinces_to_highlight = {
-			OR = {
-				is_part_of_hre = yes
-				region = north_german_region
-				region = south_german_region
-			}
-			NOT = { owned_by = ROOT }
+			OR = { region = north_german_region region = south_german_region }
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
 		}
 		trigger = {
-			if = {
-				limit = { hre_size = 1 }
-				num_of_owned_provinces_with = {
-					value = 10
-					is_part_of_hre = yes
-				}
-			}
-			else = {
-				num_of_owned_provinces_with = {
-					value = 10
-					OR = {
-						region = north_german_region
-						region = south_german_region
+			is_at_war = no
+			OR = {
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = RAN_three_friendly_princes_tt
+						calc_true_if = {
+							all_country = { ran_friendly_imperial_prince = yes }
+							amount = 3
+						}
+					}
+					if = {
+						limit = { hre_size = 1 }
+						any_country = {
+							is_elector = yes
+							ran_friendly_imperial_prince = yes
+						}
 					}
 				}
+				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+					value = 15
+					OR = { region = north_german_region region = south_german_region }
+				}
 			}
-			is_at_war = no
 		}
 		effect = {
 			country_event = { id = flavor_ran.23 }
-			custom_tooltip = RAN_boundary_effect_tt
-		}
-	}
-
-	RAN_charm_the_electors = {
-		icon = mission_rb_control_electors
-		required_missions = { RAN_boundary_of_the_empire RAN_bohemia }
-		position = 10
-		trigger = {
-			religion = th_ninetailedshinto
-			if = {
-				limit = { hre_size = 1 }
-				custom_trigger_tooltip = {
-					tooltip = RAN_four_charmed_electors_tt
-					calc_true_if = {
-						all_elector = {
-							has_country_flag = ran_fox_charmed
-							has_opinion = { who = ROOT value = 100 }
-						}
-						amount = 4
-					}
-				}
-			}
-			else = {
-				custom_trigger_tooltip = {
-					tooltip = RAN_four_charmed_germans_tt
-					calc_true_if = {
-						all_country = {
-							has_country_flag = ran_fox_charmed
-							has_opinion = { who = ROOT value = 100 }
-							capital_scope = {
-								OR = {
-									region = north_german_region
-									region = south_german_region
-								}
-							}
-						}
-						amount = 4
-					}
-				}
-			}
-		}
-		effect = {
-			if = {
-				limit = { hre_size = 1 }
-				every_elector = {
-					limit = { has_country_flag = ran_fox_charmed }
-					add_opinion = {
-						who = ROOT
-						modifier = ran_enchanted_by_fox
-					}
-				}
-			}
-			else = {
-				every_country = {
-					limit = {
-						has_country_flag = ran_fox_charmed
-						capital_scope = {
-							OR = {
-								region = north_german_region
-								region = south_german_region
-							}
-						}
-					}
-					add_opinion = {
-						who = ROOT
-						modifier = ran_enchanted_by_fox
-					}
-				}
-			}
-			add_country_modifier = {
-				name = ran_electors_favour
-				duration = -1
+			tooltip = {
+				add_country_modifier = { name = ran_electors_favour duration = -1 }
 			}
 		}
 	}
 
-	#A non-Christian can't hold the imperial crown, so Ran rules through a charmed Emperor or dissolves the Empire
-	#(the choice is flavor_ran.24). Nothing in this line changes the Empire's religion.
+	#Ran negotiates as an outside power. Neither settlement grants imperial membership.
 	RAN_empress_of_the_hre = {
 		icon = mission_ran_empress_of_the_hre
 		required_missions = { RAN_charm_the_electors }
 		position = 11
 		provinces_to_highlight = {
-			OR = {
-				region = north_german_region
-				region = south_german_region
+			if = {
+				limit = { hre_size = 1 }
+				is_capital = yes
+				owner = { is_emperor = yes war_with = ROOT }
+				NOT = { controlled_by = ROOT }
 			}
-			NOT = { owned_by = ROOT }
+			else = {
+				OR = { region = north_german_region region = south_german_region }
+				NOT = { country_or_non_sovereign_subject_holds = ROOT }
+			}
 		}
 		trigger = {
 			if = {
 				limit = { hre_size = 1 }
-				is_part_of_hre = yes
 				OR = {
-					is_emperor = yes
 					custom_trigger_tooltip = {
-						tooltip = RAN_emperor_charmed_tt
-						emperor = {
-							OR = {
-								AND = {
-									has_country_flag = ran_fox_charmed
-									has_opinion = { who = ROOT value = 150 }
-								}
-								alliance_with = ROOT
-								is_subject_of = ROOT
-							}
-						}
+						tooltip = RAN_patron_settlement_tt
+						ran_patron_settlement_available = yes
 					}
 					custom_trigger_tooltip = {
-						tooltip = RAN_empress_by_charm_tt
-						calc_true_if = {
-							all_elector = {
-								has_country_flag = ran_fox_charmed
-							}
-							amount = 5
-						}
-						army_strength = {
-							who = emperor
-							value = 3
-						}
+						tooltip = RAN_conquest_settlement_tt
+						ran_conquest_settlement_available = yes
 					}
 				}
 			}
 			else = {
-				num_of_owned_provinces_with = {
+				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
 					value = 30
-					OR = {
-						region = north_german_region
-						region = south_german_region
-					}
+					OR = { region = north_german_region region = south_german_region }
 				}
 			}
 		}
 		effect = {
+			#Record the earned settlement before the event window can be left open.
+			if = {
+				limit = { ran_patron_settlement_available = yes }
+				set_country_flag = ran_patron_offer
+			}
+			if = {
+				limit = { ran_conquest_settlement_available = yes }
+				set_country_flag = ran_conquest_offer
+			}
 			country_event = { id = flavor_ran.24 }
 			custom_tooltip = RAN_empress_effect_tt
 		}
@@ -979,43 +903,23 @@ ran_slot2_north_and_west = {
 				region = south_german_region
 				region = low_countries_region
 			}
-			NOT = { owned_by = ROOT }
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
 		}
 		trigger = {
 			great_power_rank = 1
-			if = {
-				limit = { hre_size = 1 }
-				custom_trigger_tooltip = {
-					tooltip = RAN_emperor_ours_tt
-					OR = {
-						is_emperor = yes
-						emperor = {
-							OR = {
-								has_country_flag = ran_fox_charmed
-								alliance_with = ROOT
-								is_subject_of = ROOT
-							}
+			OR = {
+				AND = {
+					hre_size = 1
+					emperor = { alliance_with = ROOT }
+					custom_trigger_tooltip = {
+						tooltip = RAN_four_friendly_germans_tt
+						calc_true_if = {
+							all_country = { ran_friendly_german_prince = yes }
+							amount = 4
 						}
 					}
 				}
-				custom_trigger_tooltip = {
-					tooltip = RAN_four_loyal_electors_tt
-					calc_true_if = {
-						all_elector = {
-							OR = {
-								is_subject_of = ROOT
-								AND = {
-									has_country_flag = ran_fox_charmed
-									has_opinion = { who = ROOT value = 100 }
-								}
-							}
-						}
-						amount = 4
-					}
-				}
-			}
-			else = {
-				num_of_owned_provinces_with = {
+				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
 					value = 50
 					OR = {
 						region = north_german_region
@@ -1594,10 +1498,6 @@ ran_slot4_southern_road = {
 		}
 		effect = {
 			country_event = { id = flavor_ran.41 }
-			ran_accept_culture = { culture = croatian }
-			ran_accept_culture = { culture = serbian }
-			ran_accept_culture = { culture = bosnian }
-			ran_accept_culture = { culture = bulgarian }
 			add_country_modifier = {
 				name = ran_protector_of_the_slavs
 				duration = -1

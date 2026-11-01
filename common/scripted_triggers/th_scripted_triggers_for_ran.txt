@@ -46,3 +46,60 @@ ran_can_send_scholars = {
 		}
 	}
 }
+
+#Country scope, ROOT is Ran: an established diplomatic partner, not merely charmed.
+ran_friendly_prince = {
+	NOT = { tag = ROOT }
+	has_country_flag = ran_fox_charmed
+	has_opinion = { who = ROOT value = 150 }
+	OR = {
+		alliance_with = ROOT
+		is_subject_of = ROOT
+	}
+}
+
+#Country scope: imperial princes, or German rulers after the Empire is dissolved.
+ran_friendly_imperial_prince = {
+	ran_friendly_prince = yes
+	if = {
+		limit = { hre_size = 1 }
+		is_part_of_hre = yes
+	}
+	else = {
+		capital_scope = {
+			OR = { region = north_german_region region = south_german_region }
+		}
+	}
+}
+
+#Country scope: used by Mistress of Europe even if the imperial borders change.
+ran_friendly_german_prince = {
+	ran_friendly_prince = yes
+	capital_scope = {
+		OR = { region = north_german_region region = south_german_region }
+	}
+}
+
+#Country scope, ROOT is Ran. Shared by the mission and settlement event.
+ran_patron_settlement_available = {
+	hre_size = 1
+	emperor = {
+		NOT = { tag = ROOT }
+		alliance_with = ROOT
+		has_country_flag = ran_fox_charmed
+		has_opinion = { who = ROOT value = 150 }
+		trust = { who = ROOT value = 80 }
+	}
+	calc_true_if = {
+		all_country = { ran_friendly_imperial_prince = yes }
+		amount = 3
+	}
+}
+
+ran_conquest_settlement_available = {
+	hre_size = 1
+	emperor = {
+		war_with = ROOT
+		capital_scope = { controlled_by = ROOT }
+	}
+}
