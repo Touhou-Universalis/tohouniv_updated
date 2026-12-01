@@ -1,0 +1,112 @@
+# Native interaction bars display 0 for locked, 1 for discovered, and 2 for an active meal.
+net_refresh_banquet_dish = {
+	[[cuisine]
+		if = {
+			limit = { has_country_flag = net_unlocked_$cuisine$_cuisine }
+			add_government_power = {
+				mechanic_type = net_banquet_mechanic
+				power_type = net_banquet_collection_power
+				value = 1
+			}
+		}
+		if = {
+			limit = { has_country_modifier = net_$cuisine$_cuisine_modifier }
+			set_government_power = {
+				mechanic_type = net_banquet_mechanic
+				power_type = net_banquet_$cuisine$_power
+				value = 2
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = net_unlocked_$cuisine$_cuisine }
+			set_government_power = {
+				mechanic_type = net_banquet_mechanic
+				power_type = net_banquet_$cuisine$_power
+				value = 1
+			}
+		}
+		else = {
+			set_government_power = {
+				mechanic_type = net_banquet_mechanic
+				power_type = net_banquet_$cuisine$_power
+				value = 0
+			}
+		}
+	]
+}
+
+net_open_banquet_reform = {
+	if = {
+		limit = { has_reform = Gensokyan_ghost_monarchy }
+		add_government_reform = Gensokyan_ghost_monarchy_banquet
+	}
+}
+
+net_open_grand_banquet_reform = {
+	net_open_banquet_reform = yes
+	if = {
+		limit = { has_reform = Gensokyan_ghost_monarchy_banquet }
+		set_country_flag = net_grand_banquet_unlocked
+		add_government_reform = Gensokyan_ghost_monarchy_grand_banquet
+	}
+}
+
+net_refresh_banquet = {
+	# Upgrade saves that already completed the missions before the reform changes were added.
+	if = {
+		limit = {
+			has_reform = Gensokyan_ghost_monarchy
+			mission_completed = NET_open_the_grand_cuisine
+		}
+		net_enable_cuisine_mechanic = yes
+	}
+	if = {
+		limit = {
+			has_reform = Gensokyan_ghost_monarchy_banquet
+			mission_completed = NET_set_the_grand_table
+		}
+		net_open_grand_banquet_reform = yes
+	}
+	if = {
+		limit = {
+			mission_completed = NET_open_the_grand_cuisine
+			has_government_mechanic = net_banquet_mechanic
+		}
+		set_government_power = {
+			mechanic_type = net_banquet_mechanic
+			power_type = net_banquet_collection_power
+			value = 0
+		}
+		net_refresh_banquet_dish = { cuisine = mediterranean }
+		net_refresh_banquet_dish = { cuisine = west_european }
+		net_refresh_banquet_dish = { cuisine = middle_european }
+		net_refresh_banquet_dish = { cuisine = muslim }
+		net_refresh_banquet_dish = { cuisine = east_african }
+		net_refresh_banquet_dish = { cuisine = west_african }
+		net_refresh_banquet_dish = { cuisine = southeast_asian }
+		net_refresh_banquet_dish = { cuisine = far_east }
+		net_refresh_banquet_dish = { cuisine = indian }
+	}
+}
+
+net_test_open_banquet_market = {
+	if = {
+		limit = { NOT = { mission_completed = NET_open_the_grand_cuisine } }
+		complete_mission = NET_open_the_grand_cuisine
+	}
+	net_enable_cuisine_mechanic = yes
+}
+
+# Console setup fills in the unlock if the mission was completed without its reward.
+net_test_complete_cuisine = {
+	[[mission]
+		if = {
+			limit = { NOT = { mission_completed = $mission$ } }
+			complete_mission = $mission$
+		}
+		if = {
+			limit = { NOT = { has_country_flag = net_unlocked_$cuisine$_cuisine } }
+			net_unlock_cuisine = { cuisine = $cuisine$ }
+		}
+	]
+}
