@@ -1,0 +1,682 @@
+# Myouren Temple (MYO) & Realm of Harmony (ROH) scripted effects.
+# Handles Dread / Enlightenment accrual, Palanquin Ship stances, government mechanic buttons,
+# Path 1 Forbidden Grimoire casting, temple systemic upgrades, and ROH 15-year dual-rule ticks.
+
+########################################
+# RESOURCE ACCRUAL HELPERS
+########################################
+th_myo_add_dread_effect = {
+	if = {
+		limit = { has_government_mechanic = th_myo_dread_mechanic }
+		add_government_power = {
+			mechanic_type = th_myo_dread_mechanic
+			power_type = th_myo_dread_power
+			value = $amount$
+		}
+	}
+}
+
+th_myo_add_enlightenment_effect = {
+	if = {
+		limit = { has_government_mechanic = th_myo_enlightenment_mechanic }
+		add_government_power = {
+			mechanic_type = th_myo_enlightenment_mechanic
+			power_type = th_myo_enlightenment_power
+			value = $amount$
+		}
+	}
+}
+
+th_myo_add_arcane_charge = {
+	if = {
+		limit = { has_country_flag = myo_grimoire_unlocked }
+		change_variable = {
+			which = myo_arcane_charge
+			value = $amount$
+		}
+		if = {
+			limit = { check_variable = { which = myo_arcane_charge value = 100 } }
+			set_variable = { which = myo_arcane_charge value = 100 }
+		}
+		if = {
+			limit = { NOT = { check_variable = { which = myo_arcane_charge value = 0 } } }
+			set_variable = { which = myo_arcane_charge value = 0 }
+		}
+	}
+}
+
+########################################
+# ON_ACTIONS HOOKS
+########################################
+th_myo_on_battle_won_country = {
+	if = {
+		limit = { has_government_mechanic = th_myo_dread_mechanic }
+		th_myo_add_dread_effect = { amount = 2 }
+		th_myo_add_arcane_charge = { amount = 2 }
+	}
+}
+
+th_myo_on_siege_won_country = {
+	if = {
+		limit = {
+			has_government_mechanic = th_myo_dread_mechanic
+			FROM = {
+				fort_level = 1
+				owner = { war_with = ROOT }
+			}
+		}
+		th_myo_add_dread_effect = { amount = 3 }
+		th_myo_add_arcane_charge = { amount = 2 }
+	}
+}
+
+th_myo_on_war_won_country = {
+	if = {
+		limit = { has_government_mechanic = th_myo_dread_mechanic }
+		th_myo_add_dread_effect = { amount = 10 }
+		th_myo_add_arcane_charge = { amount = 5 }
+	}
+	if = {
+		limit = {
+			has_country_flag = myo_path_wrath
+			FROM = {
+				OR = {
+					has_country_flag = myo_coalition_leader
+					tag = HKR
+					tag = MRY
+				}
+			}
+		}
+		set_country_flag = myo_won_coalition_of_faith
+		FROM = { clr_country_flag = myo_coalition_leader }
+	}
+}
+
+th_myo_on_raid_coast_country = {
+	if = {
+		limit = { has_government_mechanic = th_myo_dread_mechanic }
+		th_myo_add_dread_effect = { amount = 8 }
+	}
+}
+
+# Province scope (called from on_adm/dip/mil_development)
+th_myo_on_development_province = {
+	owner = {
+		if = {
+			limit = { has_government_mechanic = th_myo_enlightenment_mechanic }
+			th_myo_add_enlightenment_effect = { amount = 1 }
+		}
+	}
+}
+
+# Country scope (called from on_harmonized_effect)
+th_myo_on_harmonized_country = {
+	if = {
+		limit = { has_government_mechanic = th_myo_enlightenment_mechanic }
+		th_myo_add_enlightenment_effect = { amount = 20 }
+	}
+	if = {
+		limit = { has_country_flag = myo_fear_worship_harmonize }
+		th_myo_add_dread_effect = { amount = 25 }
+		add_mil_power = 75
+	}
+	if = {
+		limit = { has_country_flag = myo_ten_desires_harmonize }
+		add_adm_power = 100
+		add_dip_power = 100
+		add_mil_power = 100
+	}
+}
+
+# Country scope: ROOT = annexer, FROM = annexed country (called from on_annexed)
+th_myo_on_disciple_annexed = {
+	if = {
+		limit = {
+			has_country_flag = myo_free_disciple_integration
+			FROM = {
+				OR = {
+					tag = KOG
+					tag = NUE
+				}
+			}
+		}
+		add_dip_power = 50
+		remove_country_modifier = annexers_legacy
+	}
+}
+
+# Country scope: called from on_yearly_pulse
+th_myo_yearly_pulse_effect = {
+	# Path 1 Grimoire passive Arcane Charge (+4/year ~ +0.35/month)
+	if = {
+		limit = { has_country_flag = myo_grimoire_unlocked }
+		th_myo_add_arcane_charge = { amount = 4 }
+	}
+	# Refresh systemic temple building bonuses on newly constructed temples/cathedrals
+	if = {
+		limit = { has_country_flag = myo_dread_cathedrals }
+		every_owned_province = {
+			limit = {
+				OR = {
+					has_building = temple
+					has_building = cathedral
+				}
+				NOT = { has_province_modifier = myo_dread_cathedral_prov }
+			}
+			add_province_modifier = {
+				name = myo_dread_cathedral_prov
+				duration = -1
+			}
+		}
+	}
+	if = {
+		limit = { has_country_flag = myo_echoing_sutras }
+		every_owned_province = {
+			limit = {
+				OR = {
+					has_building = temple
+					has_building = cathedral
+				}
+				NOT = { has_province_modifier = myo_echoing_sutra_prov }
+			}
+			add_province_modifier = {
+				name = myo_echoing_sutra_prov
+				duration = -1
+			}
+		}
+	}
+	# Path 2 ROH 15-Year Alternating Dual-Sovereign Handover (5475 days)
+	if = {
+		limit = {
+			tag = ROH
+			has_country_flag = roh_dual_rule_active
+			had_country_flag = { flag = roh_term_started days = 5475 }
+		}
+		country_event = { id = flavor_myo.70 }
+	}
+}
+
+########################################
+# PALANQUIN SHIP STANCE HELPERS (10-YEAR SWITCH CD)
+########################################
+th_myo_clear_palanquin_modifiers = {
+	remove_country_modifier = myo_airborne_palanquin
+	remove_country_modifier = myo_airborne_palanquin_upgraded
+	remove_country_modifier = myo_airborne_palanquin_fort_bonus
+	every_owned_province = {
+		limit = {
+			OR = {
+				has_province_modifier = myo_anchored_palanquin
+				has_province_modifier = myo_anchored_palanquin_upgraded
+				has_province_modifier = myo_anchored_palanquin_state
+				has_province_modifier = myo_anchored_palanquin_state_upgraded
+			}
+		}
+		remove_province_modifier = myo_anchored_palanquin
+		remove_province_modifier = myo_anchored_palanquin_upgraded
+		remove_province_modifier = myo_anchored_palanquin_state
+		remove_province_modifier = myo_anchored_palanquin_state_upgraded
+	}
+}
+
+th_myo_apply_stationary_palanquin = {
+	th_myo_clear_palanquin_modifiers = yes
+	if = {
+		limit = { has_country_flag = myo_palanquin_upgraded }
+		capital_scope = {
+			add_province_modifier = {
+				name = myo_anchored_palanquin_upgraded
+				duration = -1
+			}
+			area = {
+				limit = {
+					owned_by = ROOT
+					NOT = { is_capital_of = ROOT }
+				}
+				add_province_modifier = {
+					name = myo_anchored_palanquin_state_upgraded
+					duration = -1
+				}
+			}
+		}
+	}
+	else = {
+		capital_scope = {
+			add_province_modifier = {
+				name = myo_anchored_palanquin
+				duration = -1
+			}
+			area = {
+				limit = {
+					owned_by = ROOT
+					NOT = { is_capital_of = ROOT }
+				}
+				add_province_modifier = {
+					name = myo_anchored_palanquin_state
+					duration = -1
+				}
+			}
+		}
+	}
+	set_country_flag = myo_palanquin_is_stationary
+	clr_country_flag = myo_palanquin_is_airborne
+}
+
+th_myo_apply_airborne_palanquin = {
+	th_myo_clear_palanquin_modifiers = yes
+	if = {
+		limit = { has_country_flag = myo_palanquin_upgraded }
+		add_country_modifier = {
+			name = myo_airborne_palanquin_upgraded
+			duration = -1
+		}
+	}
+	else = {
+		add_country_modifier = {
+			name = myo_airborne_palanquin
+			duration = -1
+		}
+	}
+	if = {
+		limit = { has_country_flag = myo_palanquin_fort_upgrade }
+		add_country_modifier = {
+			name = myo_airborne_palanquin_fort_bonus
+			duration = -1
+		}
+	}
+	set_country_flag = myo_palanquin_is_airborne
+	clr_country_flag = myo_palanquin_is_stationary
+}
+
+########################################
+# PATH 1: DREAD BUTTON EFFECTS
+########################################
+th_myo_dread_btn1_effect = {
+	if = {
+		limit = { has_country_flag = myo_upgraded_dread_btn1 }
+		add_years_of_income = 1.0
+		add_yearly_manpower = 0.5
+		if = {
+			limit = { NOT = { crown_land_share = 95 } }
+			change_estate_land_share = {
+				estate = all
+				share = -5
+			}
+		}
+		else = {
+			add_adm_power = 50
+		}
+		add_war_exhaustion = -2
+	}
+	else = {
+		add_years_of_income = 0.5
+		add_yearly_manpower = 0.5
+	}
+	custom_tooltip = myo_dread_btn1_autonomy_tt
+	hidden_effect = {
+		every_owned_province = {
+			limit = { local_autonomy = 10 }
+			add_local_autonomy = -10
+		}
+	}
+}
+
+th_myo_dread_btn2_effect = {
+	capital_scope = {
+		infantry = ROOT
+		infantry = ROOT
+		infantry = ROOT
+		infantry = ROOT
+	}
+	add_country_modifier = {
+		name = myo_parade_of_demons_mod
+		duration = 1825
+	}
+	if = {
+		limit = { has_country_flag = myo_grimoire_unlocked }
+		custom_tooltip = myo_dread_btn2_arcane_tt
+		hidden_effect = {
+			th_myo_add_arcane_charge = { amount = 20 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = myo_upgraded_dread_btn2 }
+		add_country_modifier = {
+			name = myo_parade_of_demons_upgraded_mod
+			duration = 1825
+		}
+		if = {
+			limit = { is_at_war = yes }
+			every_country = {
+				limit = { war_with = ROOT }
+				add_country_modifier = {
+					name = myo_parade_enemy_terror
+					duration = 1825
+				}
+				every_owned_province = {
+					limit = { fort_level = 1 }
+					add_devastation = 10
+				}
+			}
+		}
+	}
+}
+
+th_myo_dread_btn3_effect = {
+	add_country_modifier = {
+		name = myo_iron_dharma_mod
+		duration = 2920
+	}
+	custom_tooltip = myo_dread_btn3_separatism_tt
+	hidden_effect = {
+		every_owned_province = {
+			limit = { nationalism = 1 }
+			add_nationalism = -5
+		}
+	}
+	if = {
+		limit = { has_country_flag = myo_upgraded_dread_btn3 }
+		if = {
+			limit = {
+				OR = {
+					current_age = age_of_absolutism
+					current_age = age_of_revolutions
+				}
+			}
+			add_absolutism = 5
+		}
+		else = {
+			add_mil_power = 50
+		}
+		add_country_modifier = {
+			name = myo_iron_dharma_upgraded_mod
+			duration = 2920
+		}
+	}
+}
+
+########################################
+# PATH 2: ENLIGHTENMENT BUTTON EFFECTS
+########################################
+th_myo_enlight_btn1_effect = {
+	if = {
+		limit = { has_country_flag = myo_upgraded_enlight_btn1 }
+		custom_tooltip = myo_enlight_btn1_upgraded_tt
+		hidden_effect = {
+			every_owned_province = {
+				limit = {
+					superregion = gensokyo_superregion
+					is_state = yes
+				}
+				add_devastation = -25
+				add_prosperity = 25
+			}
+		}
+		random_owned_province = {
+			limit = { is_core = ROOT }
+			add_base_tax = 1
+			add_base_production = 1
+			add_base_manpower = 1
+		}
+	}
+	else = {
+		custom_tooltip = myo_enlight_btn1_base_tt
+		hidden_effect = {
+			for = {
+				amount = 3
+				effect = "
+					random_owned_province = {
+						limit = {
+							is_state = yes
+							NOT = { is_prosperous = yes }
+							NOT = { has_province_flag = myo_lantern_prosperity_tick }
+						}
+						area = {
+							limit = { owned_by = ROOT }
+							set_province_flag = myo_lantern_prosperity_tick
+							add_devastation = -25
+						}
+						add_prosperity = 25
+					}
+				"
+			}
+			every_owned_province = {
+				clr_province_flag = myo_lantern_prosperity_tick
+			}
+		}
+		random_owned_province = {
+			limit = {
+				is_core = ROOT
+				OR = {
+					has_building = temple
+					has_building = cathedral
+					is_capital_of = ROOT
+				}
+			}
+			add_base_production = 1
+		}
+	}
+	add_country_modifier = {
+		name = myo_alms_for_village_mod
+		duration = 1825
+	}
+}
+
+th_myo_enlight_btn2_effect = {
+	if = {
+		limit = { has_country_flag = myo_upgraded_enlight_btn2 }
+		add_adm_power = 75
+		add_dip_power = 75
+		add_mil_power = 75
+		if = {
+			limit = { has_dlc = "Rule Britannia" }
+			change_innovativeness = 2
+		}
+		else = {
+			change_government_reform_progress = 15
+		}
+	}
+	else = {
+		add_adm_power = 50
+		add_dip_power = 50
+		add_mil_power = 50
+	}
+	if = {
+		limit = { has_dlc = "Mandate of Heaven" }
+		add_harmony = 10
+	}
+	custom_tooltip = myo_meditation_cycle_tt
+	hidden_effect = {
+		change_variable = {
+			which = myo_meditation_cycles
+			value = 1
+		}
+		if = {
+			limit = { has_country_modifier = myo_sutra_mastery_4 }
+			remove_country_modifier = myo_sutra_mastery_4
+			add_country_modifier = { name = myo_sutra_mastery_5 duration = -1 }
+		}
+		else_if = {
+			limit = { has_country_modifier = myo_sutra_mastery_3 }
+			remove_country_modifier = myo_sutra_mastery_3
+			add_country_modifier = { name = myo_sutra_mastery_4 duration = -1 }
+		}
+		else_if = {
+			limit = { has_country_modifier = myo_sutra_mastery_2 }
+			remove_country_modifier = myo_sutra_mastery_2
+			add_country_modifier = { name = myo_sutra_mastery_3 duration = -1 }
+		}
+		else_if = {
+			limit = { has_country_modifier = myo_sutra_mastery_1 }
+			remove_country_modifier = myo_sutra_mastery_1
+			add_country_modifier = { name = myo_sutra_mastery_2 duration = -1 }
+		}
+		else_if = {
+			limit = { NOT = { has_country_modifier = myo_sutra_mastery_5 } }
+			add_country_modifier = { name = myo_sutra_mastery_1 duration = -1 }
+		}
+	}
+}
+
+th_myo_enlight_btn3_effect = {
+	add_estate_loyalty = {
+		estate = all
+		loyalty = 10
+	}
+	every_subject_country = {
+		add_liberty_desire = -15
+	}
+	if = {
+		limit = { has_country_flag = myo_upgraded_enlight_btn3 }
+		add_country_modifier = {
+			name = myo_twin_court_byakuren_mod
+			duration = 2920
+		}
+		add_country_modifier = {
+			name = myo_twin_court_miko_mod
+			duration = 2920
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = roh_miko_ruling }
+		add_country_modifier = {
+			name = myo_twin_court_miko_mod
+			duration = 2920
+		}
+	}
+	else = {
+		add_country_modifier = {
+			name = myo_twin_court_byakuren_mod
+			duration = 2920
+		}
+	}
+}
+
+########################################
+# PATH 1: GRIMOIRE CAST TRACKING HELPERS
+########################################
+th_myo_clear_active_major_spells = {
+	# Without capstone, casting a new major aura replaces the previous major aura.
+	# With myo_grimoire_capstone, up to 2 major auras can stay active simultaneously.
+	if = {
+		limit = { NOT = { has_country_flag = myo_grimoire_capstone } }
+		remove_country_modifier = myo_grimoire_superhuman_mod
+		remove_country_modifier = myo_grimoire_superhuman_emp_mod
+		remove_country_modifier = myo_grimoire_rasen_mod
+		remove_country_modifier = myo_grimoire_rasen_emp_mod
+		remove_country_modifier = myo_grimoire_aegis_mod
+		remove_country_modifier = myo_grimoire_aegis_emp_mod
+		remove_country_modifier = myo_grimoire_orrery_mod
+		remove_country_modifier = myo_grimoire_orrery_emp_mod
+		remove_country_modifier = myo_grimoire_nightbloom_mod
+		remove_country_modifier = myo_grimoire_old_youkai_mod
+	}
+}
+
+th_myo_record_grimoire_cast = {
+	change_variable = { which = myo_grimoire_total_casts value = 1 }
+	change_variable = { which = myo_arcane_mastery value = 5 }
+}
+
+########################################
+# PATH 2: ROH DUAL-SOVEREIGN TERM SWITCH HELPERS
+########################################
+th_roh_activate_byakuren_term = {
+	clr_country_flag = roh_miko_ruling
+	set_country_flag = roh_byakuren_ruling
+	clr_country_flag = roh_term_started
+	set_country_flag = roh_term_started
+	remove_country_modifier = myo_reign_miko
+	remove_country_modifier = myo_reign_byakuren_resting
+	add_country_modifier = {
+		name = myo_reign_byakuren
+		duration = -1
+	}
+	if = {
+		limit = { has_country_flag = roh_sages_ascended }
+		add_country_modifier = {
+			name = myo_reign_miko_resting
+			duration = -1
+		}
+		define_ruler = {
+			name = "Byakuren"
+			dynasty = "Hijiri"
+			culture = Magician
+			adm = 6
+			dip = 6
+			mil = 6
+			age = 20
+			claim = 100
+			female = yes
+		}
+	}
+	else = {
+		define_ruler = {
+			name = "Byakuren"
+			dynasty = "Hijiri"
+			culture = Magician
+			adm = 6
+			dip = 6
+			mil = 5
+			age = 20
+			claim = 100
+			female = yes
+		}
+	}
+	hidden_effect = {
+		add_ruler_personality = immortal_personality
+		add_ruler_personality = kind_hearted_personality
+		set_ruler_flag = touhou_character_ruler
+		set_ruler_flag = touhou_original_ruler
+	}
+}
+
+th_roh_activate_miko_term = {
+	clr_country_flag = roh_byakuren_ruling
+	set_country_flag = roh_miko_ruling
+	clr_country_flag = roh_term_started
+	set_country_flag = roh_term_started
+	remove_country_modifier = myo_reign_byakuren
+	remove_country_modifier = myo_reign_miko_resting
+	add_country_modifier = {
+		name = myo_reign_miko
+		duration = -1
+	}
+	if = {
+		limit = { has_country_flag = roh_sages_ascended }
+		add_country_modifier = {
+			name = myo_reign_byakuren_resting
+			duration = -1
+		}
+		define_ruler = {
+			name = "Miko"
+			dynasty = "Toyosatomimi"
+			culture = Senkaian
+			adm = 6
+			dip = 6
+			mil = 6
+			age = 20
+			claim = 100
+			female = yes
+		}
+	}
+	else = {
+		define_ruler = {
+			name = "Miko"
+			dynasty = "Toyosatomimi"
+			culture = Senkaian
+			adm = 6
+			dip = 6
+			mil = 5
+			age = 20
+			claim = 100
+			female = yes
+		}
+	}
+	hidden_effect = {
+		add_ruler_personality = immortal_personality
+		add_ruler_personality = charismatic_negotiator_personality
+		set_ruler_flag = touhou_character_ruler
+		set_ruler_flag = touhou_original_ruler
+	}
+}

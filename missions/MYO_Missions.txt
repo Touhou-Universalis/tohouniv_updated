@@ -1,736 +1,804 @@
+################################################################################
+# MYOUREN TEMPLE (MYO) -> REALM OF HARMONY (ROH) — v4 MISSION TREE
+# Part 1: Shared Regency & Rescue (18 missions, Rows 1-5)
+# Part 2A: Path 1 — Wrath of the Youkai (30 missions, Rows 6-13)
+# Part 2B: Path 2 — Way of Harmony -> ROH at Row 9 (30 missions, Rows 6-13)
+# Total: 78 missions (48 visible per playthrough; zero cross-column jumps; 78/78 unique icons)
+################################################################################
+
 ########################################
-# ACT I: SHOU'S REGENCY (SLOTS 1-5)
+# PART 1: SHARED REGENCY & RESCUE (ROWS 1-5)
 ########################################
-myo_act1_slot1 = {
+
+MYO_shared_slot_1 = {
 	slot = 1
 	generic = no
 	ai = yes
+	has_country_shield = yes
 	potential = {
 		OR = {
 			tag = MYO
 			tag = ROH
 		}
+		NOT = { map_setup = map_setup_random }
 	}
-	has_country_shield = yes
 
-	MYO_whose_basement = {
-		icon = mission_touhou_senkai
+	MYO_whispers_beneath_floor = {
+		icon = mission_myo_seal_the_hatch
+		required_missions = { }
 		position = 1
 		provinces_to_highlight = {
 			province_id = 5014
 			NOT = { owned_by = ROOT }
 		}
 		trigger = {
-			OR = {
-				AND = {
-					num_of_generals = 1
-					num_of_mercenaries = 1
-				}
-				army_size_percentage = 1
-			}
+			army_size_percentage = 0.90
+			num_of_generals = 1
 		}
 		effect = {
 			5014 = {
 				if = {
-					limit = {
-						NOT = { is_core = ROOT }
-						NOT = { is_permanent_claim = ROOT }
-					}
-					add_permanent_claim = ROOT
-				}
-			}
-			if = {
-				limit = { exists = SNK }
-				every_province = {
-					limit = {
-						owned_by = SNK
-						any_neighbor_province = { owned_by = ROOT }
-						NOT = { is_core = ROOT }
-						NOT = { is_permanent_claim = ROOT }
-					}
+					limit = { NOT = { is_core = ROOT } NOT = { is_permanent_claim = ROOT } }
 					add_permanent_claim = ROOT
 				}
 			}
 			add_country_modifier = {
-				name = myo_basement_siege_mod
+				name = myo_watch_on_crypt_mod
 				duration = 3650
 			}
-		}
-	}
-
-	MYO_seal_the_hatch = {
-		icon = mission_myo_seal_the_hatch
-		position = 2
-		required_missions = { MYO_whose_basement }
-		provinces_to_highlight = {
-			province_id = 5014
-			NOT = { country_or_non_sovereign_subject_holds = ROOT }
-		}
-		trigger = {
-			owns_or_non_sovereign_subject_of = 5014
-		}
-		effect = {
-			country_event = { id = flavor_myo.10 }
-		}
-	}
-
-	MYO_loyal_yoshika = {
-		icon = mission_myo_loyal_yoshika
-		position = 3
-		required_missions = { MYO_seal_the_hatch }
-		provinces_to_highlight = {
-			province_id = 5014
-		}
-		trigger = {
-			owns_core_province = 5014
-			5014 = {
-				OR = {
-					has_building = fort_15th
-					has_building = fort_16th
-					has_building = fort_17th
-					has_building = fort_18th
-					has_building = barracks
-					has_building = training_fields
-				}
-				NOT = { devastation = 1 }
-			}
-		}
-		effect = {
-			5014 = {
-				add_base_manpower = 2
-			}
-			add_country_modifier = {
-				name = myo_loyal_yoshika_mod
-				duration = -1
+			custom_tooltip = SEPERATOR_TOOLTIP
+			custom_tooltip = myo_unlock_mausoleum_containment_tt
+			hidden_effect = {
+				set_country_flag = myo_unlocked_mausoleum_containment
 			}
 		}
 	}
 
-	MYO_calm_before_storm = {
+	MYO_ward_the_mausoleum = {
 		icon = mission_myo_calm_before_storm
-		position = 4
-		required_missions = { MYO_loyal_yoshika }
-		trigger = {
+		required_missions = { MYO_whispers_beneath_floor }
+		position = 2
+		provinces_to_highlight = {
 			OR = {
-				truce_with = SNK
-				has_spy_network_in = {
-					who = SNK
-					value = 40
-				}
-				NOT = { exists = SNK }
+				province_id = 5014
+				province_id = 5006
 			}
 		}
-		effect = {
-			add_dip_power = 50
-			add_mil_power = 50
-			add_country_modifier = {
-				name = myo_calm_before_storm_mod
-				duration = 7300
-			}
-		}
-	}
-}
-
-myo_act1_slot2 = {
-	slot = 2
-	generic = no
-	ai = yes
-	potential = {
-		OR = {
-			tag = MYO
-			tag = ROH
-		}
-	}
-	has_country_shield = yes
-
-	MYO_guardians_of_temple = {
-		icon = mission_touhou_army
-		position = 1
 		trigger = {
 			OR = {
+				owns = 5014
 				AND = {
-					army_tradition = 10
-					4987 = {
+					5006 = {
 						owned_by = ROOT
 						OR = {
-							has_building = barracks
-							has_building = training_fields
+							has_building = fort_15th
+							has_building = fort_16th
+							has_building = fort_17th
+							has_building = fort_18th
+							has_building = ramparts
+							has_province_modifier = myo_cemetery_sutra_wards
 						}
-					}
-				}
-				army_professionalism = 0.15
-				custom_trigger_tooltip = {
-					tooltip = myo_won_land_battle_tt
-					has_country_flag = myo_won_land_battle
-				}
-			}
-		}
-		effect = {
-			add_yearly_manpower = 0.5
-			add_mil_power = 50
-			add_country_modifier = {
-				name = myo_guardians_mod
-				duration = 5475
-			}
-		}
-	}
-
-	MYO_refit_palanquin = {
-		icon = mission_myo_refit_palanquin
-		position = 3
-		required_missions = { MYO_descent_underground }
-		provinces_to_highlight = {
-			province_id = 5142
-		}
-		trigger = {
-			owns_core_province = 5142
-			5142 = {
-				development = 12
-				OR = {
-					has_building = marketplace
-					has_building = trade_depot
-					has_building = stock_exchange
-					has_building = dock
-					has_building = drydock
-				}
-			}
-			treasury = 150
-		}
-		effect = {
-			add_treasury = -150
-			if = {
-				limit = {
-					4987 = {
-						owned_by = ROOT
-						province_has_center_of_trade_of_level = 1
-						NOT = { province_has_center_of_trade_of_level = 3 }
-					}
-				}
-				4987 = { add_center_of_trade_level = 1 }
-			}
-			else_if = {
-				limit = {
-					5142 = {
-						owned_by = ROOT
-						province_has_center_of_trade_of_level = 1
-						NOT = { province_has_center_of_trade_of_level = 3 }
-					}
-				}
-				5142 = { add_center_of_trade_level = 1 }
-			}
-			4987 = {
-				add_permanent_province_modifier = {
-					name = myo_flying_storehouse
-					duration = -1
-				}
-			}
-			5204 = {
-				if = {
-					limit = {
-						NOT = { is_core = ROOT }
-						NOT = { is_permanent_claim = ROOT }
-					}
-					add_permanent_claim = ROOT
-				}
-			}
-		}
-	}
-
-	MYO_road_to_makai = {
-		icon = mission_myo_road_to_makai
-		position = 4
-		required_missions = { MYO_refit_palanquin }
-		provinces_to_highlight = {
-			province_id = 5204
-		}
-		trigger = {
-			OR = {
-				AND = {
-					exists = MKI
-					MKI = {
-						has_opinion = {
-							who = ROOT
-							value = 100
-						}
-					}
-					years_of_income = 2
-				}
-				5204 = {
-					controlled_by = ROOT
-				}
-				owns = 5204
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.12 }
-		}
-	}
-}
-
-myo_act1_slot3 = {
-	slot = 3
-	generic = no
-	ai = yes
-	potential = {
-		OR = {
-			tag = MYO
-			tag = ROH
-		}
-	}
-	has_country_shield = yes
-
-	MYO_regent_who_stayed = {
-		icon = mission_myo_regent_who_stayed
-		position = 1
-		trigger = {
-			stability = 1
-			estate_loyalty = {
-				estate = all
-				loyalty = 50
-			}
-		}
-		effect = {
-			change_government_reform_progress = 50
-			add_country_modifier = {
-				name = myo_regent_devotion_mod
-				duration = 5475
-			}
-			custom_tooltip = myo_unlock_underground_expedition_tt
-		}
-	}
-
-	MYO_descent_underground = {
-		icon = mission_myo_descent_underground
-		position = 2
-		required_missions = { MYO_regent_who_stayed }
-		trigger = {
-			OR = {
-				any_known_country = {
-					capital_scope = {
-						superregion = gensokyo_superregion
 					}
 					OR = {
-						tag = CRD
-						tag = ONI
-					}
-					has_opinion = {
-						who = ROOT
-						value = 100
-					}
-				}
-				AND = {
-					army_tradition = 15
-					is_at_war = yes
-				}
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.11 }
-		}
-	}
-
-	MYO_unseal_the_saint = {
-		icon = mission_myo_unseal_the_saint
-		position = 5
-		required_missions = { MYO_road_to_makai }
-		trigger = {
-			NOT = { war_with = MKI }
-			has_country_flag = myo_makai_expedition_done
-		}
-		effect = {
-			country_event = { id = flavor_myo.13 }
-		}
-	}
-
-	MYO_dharma_verdict = {
-		icon = mission_myo_dharma_verdict
-		position = 6
-		required_missions = { MYO_unseal_the_saint }
-		trigger = {
-			NOT = { has_country_flag = myo_blocked_byakuren }
-			has_country_flag = myo_hungry_disciples_done
-		}
-		effect = {
-			custom_tooltip = myo_dharma_verdict_choice_tt
-			country_event = { id = flavor_myo.20 }
-		}
-	}
-}
-
-myo_act1_slot4 = {
-	slot = 4
-	generic = no
-	ai = yes
-	potential = {
-		OR = {
-			tag = MYO
-			tag = ROH
-		}
-	}
-	has_country_shield = yes
-
-	MYO_loyal_umbrella = {
-		icon = mission_myo_loyal_umbrella
-		position = 1
-		trigger = {
-			OR = {
-				AND = {
-					exists = KOG
-					KOG = {
-						has_opinion = {
-							who = ROOT
-							value = 125
-						}
+						NOT = { exists = SNK }
+						truce_with = SNK
+						alliance_with = SNK
+						has_country_flag = myo_mausoleum_containment_signed
+						has_spy_network_in = { who = SNK value = 40 }
 					}
 				}
-				KOG = { is_subject_of = ROOT }
-				NOT = { exists = KOG }
 			}
 		}
 		effect = {
-			country_event = { id = flavor_myo.14 }
-		}
-	}
-
-	MYO_umbrella_smith = {
-		icon = mission_myo_umbrella_smith
-		position = 2
-		required_missions = { MYO_loyal_umbrella }
-		provinces_to_highlight = {
-			OR = {
-				province_id = 5129
-				province_id = 5130
+			if = {
+				limit = { has_dlc = "Mandate of Heaven" }
+				add_harmony = 15
 			}
-			NOT = { country_or_non_sovereign_subject_holds = ROOT }
-		}
-		trigger = {
-			owns_or_non_sovereign_subject_of = 5129
-			owns_or_non_sovereign_subject_of = 5130
-			5129 = {
-				OR = {
-					has_building = workshop
-					has_building = counting_house
-					has_building = barracks
-					has_building = training_fields
-				}
-			}
-		}
-		effect = {
-			5129 = {
-				add_permanent_province_modifier = {
-					name = myo_tataras_forge
+			add_army_tradition_or_mil_power = { amount = 10 }
+			5006 = {
+				add_province_modifier = {
+					name = myo_warded_crypt_prov
 					duration = -1
 				}
 			}
-			add_country_modifier = {
-				name = myo_umbrella_smith_mod
-				duration = -1
+			if = {
+				limit = { owns = 5014 }
+				5014 = {
+					add_province_modifier = {
+						name = myo_warded_crypt_prov
+						duration = -1
+					}
+				}
+			}
+			4987 = {
+				add_province_modifier = {
+					name = myo_temple_tier2_discount_prov
+					duration = -1
+				}
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.5
+				effect = "custom_tooltip = MYO_ward_the_mausoleum_ev_tt"
 			}
 		}
 	}
 
-	MYO_sermons_at_gate = {
-		icon = mission_touhou_myouren_temple
+	MYO_cemetery_lanterns = {
+		icon = mission_myo_loyal_yoshika
+		required_missions = { MYO_ward_the_mausoleum }
 		position = 3
-		required_missions = { MYO_umbrella_smith }
 		provinces_to_highlight = {
-			province_id = 4987
-			NOT = {
+			OR = {
+				province_id = 4987
+				province_id = 5006
+				area = Myouren_state
+				area = Eastern_myouren_state
+			}
+			owned_by = ROOT
+		}
+		trigger = {
+			4987 = {
+				owned_by = ROOT
+				is_core = ROOT
+				NOT = { unrest = 1 }
+			}
+			5006 = {
+				owned_by = ROOT
+				is_core = ROOT
+				NOT = { unrest = 1 }
+			}
+			num_of_owned_provinces_with = {
+				value = 2
+				OR = {
+					area = Myouren_state
+					area = Eastern_myouren_state
+				}
 				OR = {
 					has_building = temple
 					has_building = cathedral
+					has_building = courthouse
+					has_building = town_hall
 				}
 			}
 		}
-		trigger = {
-			OR = {
-				AND = {
-					exists = HMC
-					HMC = {
-						has_opinion = {
-							who = ROOT
-							value = 100
-						}
-					}
-				}
-				NOT = { exists = HMC }
+		effect = {
+			4987 = {
+				add_prosperity = 50
+				add_base_tax = 1
+				add_base_production = 1
+				add_base_manpower = 1
 			}
-			diplomatic_reputation = 1
+			add_country_modifier = {
+				name = myo_dawn_sweeping_mod
+				duration = -1
+			}
+		}
+	}
+}
+
+MYO_shared_slot_2 = {
+	slot = 2
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_tiger_at_the_altar = {
+		icon = mission_myo_regent_who_stayed
+		required_missions = { }
+		position = 1
+		provinces_to_highlight = {
+			province_id = 4987
+		}
+		trigger = {
+			stability = 1
 			4987 = {
 				owned_by = ROOT
 				OR = {
 					has_building = temple
 					has_building = cathedral
+					has_building = barracks
+					has_building = training_fields
+					development = 27
 				}
 			}
 		}
 		effect = {
-			add_country_modifier = {
-				name = myo_sermons_gate_mod
-				duration = 9125
+			unlock_estate_privilege = {
+				estate_privilege = th_myo_tiger_regent_sanctuary
 			}
-			if = {
-				limit = { exists = HMC }
-				HMC = {
-					add_trust = {
-						who = ROOT
-						value = 15
-						mutual = yes
-					}
+			hidden_effect = {
+				set_country_flag = myo_unlocked_tiger_regent_priv
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.2
+				effect = "
+					add_adm_power = 50
+					custom_tooltip = MYO_tiger_at_the_altar_ev_tt
+				"
+			}
+		}
+	}
+
+	MYO_pagoda_of_bishamonten = {
+		icon = mission_myo_bishamontens_avatar
+		required_missions = { MYO_tiger_at_the_altar }
+		position = 2
+		provinces_to_highlight = {
+			province_id = 4987
+		}
+		trigger = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = myo_won_5_battles_tt
+					check_variable = { which = num_of_battles_won_var value = 5 }
 				}
+				army_professionalism = 0.10
+				army_tradition = 25
 			}
 			4987 = {
-				add_base_tax = 1
-				add_base_production = 1
-			}
-		}
-	}
-
-	MYO_shrine_maiden_visits = {
-		icon = mission_touhou_reimu
-		position = 4
-		required_missions = { MYO_sermons_at_gate }
-		trigger = {
-			is_at_war = no
-			OR = {
-				NOT = { is_rival = HKR }
-				NOT = { exists = HKR }
+				owned_by = ROOT
+				development = 28
 			}
 		}
 		effect = {
-			country_event = { id = flavor_myo.15 }
-		}
-	}
-}
-
-myo_act1_slot5 = {
-	slot = 5
-	generic = no
-	ai = yes
-	potential = {
-		OR = {
-			tag = MYO
-			tag = ROH
-		}
-	}
-	has_country_shield = yes
-
-	MYO_whispers_from_sado = {
-		icon = mission_myo_whispers_from_sado
-		position = 1
-		trigger = {
-			OR = {
-				any_rival_country = {
-					has_spy_network_from = {
-						who = ROOT
-						value = 25
-					}
-				}
-				advisor = spymaster
-			}
-		}
-		effect = {
-			add_dip_power = 50
 			add_country_modifier = {
-				name = myo_whispers_sado_mod
-				duration = 5475
+				name = myo_pagoda_light_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.6
+				effect = "custom_tooltip = MYO_pagoda_of_bishamonten_ev_tt"
 			}
 		}
 	}
 
-	MYO_guest_from_sado = {
-		icon = mission_myo_guest_from_sado
+	MYO_congregation_of_outcasts = {
+		icon = mission_touhou_myouren_temple
+		required_missions = { MYO_pagoda_of_bishamonten }
 		position = 3
-		required_missions = { MYO_whispers_from_sado }
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5129
+				province_id = 5130
+				province_id = 5360
+			}
+		}
 		trigger = {
-			mission_completed = MYO_descent_underground
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 60
+			}
+			OR = {
+				KOG = {
+					is_subject_of = ROOT
+					NOT = { liberty_desire = 20 }
+				}
+				AND = {
+					owns = 5129
+					5129 = { NOT = { nationalism = 1 } }
+				}
+			}
 			OR = {
 				NUE = {
 					is_subject_of = ROOT
-					has_opinion = {
-						who = ROOT
-						value = 125
-					}
+					NOT = { liberty_desire = 20 }
 				}
-				NOT = { exists = NUE }
+				AND = {
+					owns = 5360
+					5360 = { NOT = { nationalism = 1 } }
+				}
 			}
 		}
 		effect = {
-			country_event = { id = flavor_myo.16 }
+			if = {
+				limit = { NOT = { accepted_culture = Gensokyo_human } }
+				add_accepted_culture_or_dip_power = { culture = Gensokyo_human dip_reward = yes }
+			}
+			add_accepted_culture_or_dip_power = { culture = Tsukumogami_culture dip_reward = yes }
+			custom_tooltip = SEPERATOR_TOOLTIP
+			custom_tooltip = myo_free_disciple_integration_tt
+			hidden_effect = {
+				set_country_flag = myo_free_disciple_integration
+			}
 		}
 	}
 
-	MYO_unidentifiable_vassal = {
-		icon = mission_myo_unidentifiable_vassal
+	MYO_vow_of_the_disciples = {
+		icon = mission_touhou_buddha_bowl
+		required_missions = { MYO_cemetery_lanterns MYO_congregation_of_outcasts }
 		position = 4
-		required_missions = { MYO_guest_from_sado }
 		provinces_to_highlight = {
-			province_id = 5360
-			NOT = { owned_by = ROOT }
+			province_id = 4987
 		}
 		trigger = {
-			owns_core_province = 5360
+			army_size_percentage = 1.0
+			prestige = 25
 		}
 		effect = {
-			custom_tooltip = myo_remove_annexers_legacy_tt
-			hidden_effect = {
-				if = {
-					limit = { has_country_modifier = annexers_legacy }
-					remove_country_modifier = annexers_legacy
+			add_country_modifier = {
+				name = myo_six_disciples_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			if = {
+				limit = {
+					has_dlc = "Leviathan"
+					4987 = {
+						owned_by = ROOT
+						NOT = { has_great_project = { type = th_monument_myouren_temple tier = 2 } }
+					}
+				}
+				4987 = {
+					add_great_project_tier = {
+						type = th_monument_myouren_temple
+						tier = 1
+					}
 				}
 			}
-			add_country_modifier = {
-				name = myo_unidentifiable_vassal_mod
-				duration = -1
+			else = {
+				add_treasury = 400
+				add_adm_power = 50
 			}
 		}
 	}
 }
 
-########################################
-# SHARED ACT II-III: PAGODA & MAKAI (SLOT 1)
-########################################
-myo_shared_pagoda_slot1 = {
-	slot = 1
+MYO_shared_slot_3 = {
+	slot = 3
 	generic = no
 	ai = yes
+	has_country_shield = yes
 	potential = {
 		OR = {
 			tag = MYO
 			tag = ROH
 		}
+		NOT = { map_setup = map_setup_random }
 	}
-	has_country_shield = yes
 
-	MYO_bishamontens_avatar = {
-		icon = mission_myo_bishamontens_avatar
-		position = 6
-		required_missions = { MYO_unseal_the_saint }
+	MYO_nazrins_dowsing_rods = {
+		icon = mission_myo_nazrin_treasure
+		required_missions = { }
+		position = 1
+		provinces_to_highlight = {
+			region = former_hell_region
+		}
 		trigger = {
-			army_tradition = 30
-			num_of_generals = 2
+			treasury = 50
+			OR = {
+				CRD = { has_opinion = { who = ROOT value = 75 } }
+				ONI = { has_opinion = { who = ROOT value = 75 } }
+				has_spy_network_in = { who = CRD value = 25 }
+				has_spy_network_in = { who = ONI value = 25 }
+				any_owned_province = { region = former_hell_region }
+			}
 		}
 		effect = {
-			define_general = {
-				name = "Shou Toramaru"
-				fire = 4
-				shock = 5
-				manuever = 4
-				siege = 2
-				female = yes
+			add_treasury = -50
+			former_hell_region = {
+				discover_country = ROOT
 			}
 			add_country_modifier = {
-				name = myo_bishamontens_avatar_mod
-				duration = -1
+				name = myo_dowsing_deep_roads_mod
+				duration = 3650
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.3
+				effect = "custom_tooltip = MYO_nazrins_dowsing_rods_ev_tt"
 			}
 		}
 	}
 
-	MYO_the_pagoda_goes_missing = {
-		icon = mission_myo_pagoda_missing
-		position = 7
-		required_missions = { MYO_bishamontens_avatar }
+	MYO_descent_to_former_hell = {
+		icon = mission_myo_descent_underground
+		required_missions = { MYO_nazrins_dowsing_rods }
+		position = 2
 		provinces_to_highlight = {
-			province_id = 5121
+			region = former_hell_region
 		}
 		trigger = {
 			OR = {
-				owns = 5121
-				AND = {
-					exists = HMC
-					HMC = {
-						has_opinion = {
-							who = ROOT
-							value = 50
-						}
-					}
-					years_of_income = 1
+				CRD = { has_opinion = { who = ROOT value = 100 } }
+				ONI = { has_opinion = { who = ROOT value = 100 } }
+				has_spy_network_in = { who = CRD value = 35 }
+				has_spy_network_in = { who = ONI value = 35 }
+				any_province = {
+					region = former_hell_region
+					controlled_by = ROOT
 				}
 			}
 		}
 		effect = {
-			country_event = { id = flavor_myo.17 }
+			country_event_with_effect_insight = {
+				id = flavor_myo.7
+				effect = "
+					define_general = {
+						name = \"Ichirin Kumoi & Unzan\"
+						fire = 3
+						shock = 5
+						manuever = 3
+						siege = 2
+						female = yes
+					}
+					define_admiral = {
+						name = \"Minamitsu Murasa\"
+						fire = 4
+						shock = 4
+						manuever = 5
+						siege = 2
+						female = yes
+					}
+				"
+			}
 		}
 	}
 
-	MYO_nazrins_treasure_hunt = {
-		icon = mission_myo_nazrin_treasure
-		position = 8
-		required_missions = { MYO_the_pagoda_goes_missing }
-		trigger = {
+	MYO_refit_the_palanquin = {
+		icon = mission_myo_refit_palanquin
+		required_missions = { MYO_pagoda_of_bishamonten MYO_descent_to_former_hell MYO_tatara_ironworks }
+		position = 3
+		provinces_to_highlight = {
 			OR = {
-				num_of_owned_provinces_with = {
-					value = 5
-					development = 12
-					OR = {
-						has_building = workshop
-						has_building = counting_house
-					}
-				}
-				AND = {
-					any_owned_province = {
-						OR = {
-							trade_goods = gold
-							trade_goods = gems
-						}
-					}
-					num_of_owned_provinces_with = {
-						value = 3
-						OR = {
-							has_building = workshop
-							has_building = counting_house
-						}
-					}
-				}
+				area = Eastern_old_hakurei_shrine_state
+				area = Old_hakurei_shrine_state
+				area = Makai_peninsula_state
 			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			mission_completed = MYO_seeds_of_unknown_form
+			treasury = 100
+			manpower_percentage = 0.50
 		}
 		effect = {
-			add_years_of_income = 1
-			custom_tooltip = myo_nazrin_vein_tt
-			hidden_effect = {
-				random_owned_province = {
-					limit = {
-						NOT = { trade_goods = gold }
-						NOT = { trade_goods = gems }
-					}
-					change_trade_goods = gems
-					add_base_production = 2
-					add_permanent_province_modifier = {
-						name = myo_nazrin_treasure_prov
-						duration = -1
-					}
-				}
+			add_treasury = -100
+			give_claims = { area = Eastern_old_hakurei_shrine_state }
+			give_claims = { area = Old_hakurei_shrine_state }
+			give_claims = { area = Makai_peninsula_state }
+			add_country_modifier = {
+				name = myo_voyage_treasure_ship_mod
+				duration = 3650
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.9
+				effect = "custom_tooltip = MYO_refit_the_palanquin_ev_tt"
 			}
 		}
 	}
 
-	MYO_the_makai_sutra_scroll = {
-		icon = mission_touhou_byakurens_scroll
-		position = 9
-		required_missions = { MYO_nazrins_treasure_hunt }
+	MYO_gates_of_hokkai = {
+		icon = mission_touhou_shinki
+		required_missions = { MYO_refit_the_palanquin }
+		position = 4
 		provinces_to_highlight = {
 			province_id = 5204
 		}
 		trigger = {
-			adm_tech = 12
 			OR = {
+				5204 = { controlled_by = ROOT }
+				5204 = { country_or_non_sovereign_subject_holds = ROOT }
 				AND = {
 					exists = MKI
-					MKI = {
-						has_opinion = {
-							who = ROOT
-							value = 150
-						}
-					}
+					is_at_war = no
+					MKI = { has_opinion = { who = ROOT value = 125 } }
+					dip_power = 100
+					treasury = 100
 				}
-				owns_core_province = 5204
 			}
 		}
 		effect = {
-			custom_tooltip = myo_unlock_byakuren_spells_tt
-			set_country_flag = myo_unlocked_sutra_spells
+			if = {
+				limit = {
+					OR = {
+						5204 = { controlled_by = ROOT }
+						5204 = { country_or_non_sovereign_subject_holds = ROOT }
+					}
+				}
+				add_army_tradition_or_mil_power = { amount = 25 }
+			}
+			else = {
+				add_dip_power = -100
+				add_treasury = -100
+				add_country_modifier = {
+					name = myo_hokkai_diplomatic_goodwill_mod
+					duration = 5475
+				}
+				if = {
+					limit = { exists = MKI }
+					MKI = {
+						add_opinion = {
+							who = ROOT
+							modifier = myo_hokkai_diplomatic_passage_op
+						}
+					}
+				}
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_option_insight = {
+				id = flavor_myo.10
+				option_1 = "add_mil_power = 50 add_prestige = 15"
+				option_2 = "add_dip_power = 50 add_harmony = 10"
+			}
+		}
+	}
+
+	MYO_unseal_the_saint = {
+		icon = mission_myo_unseal_the_saint
+		required_missions = { MYO_vow_of_the_disciples MYO_gates_of_hokkai MYO_sutra_of_deliverance }
+		position = 5
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4987
+				province_id = 5204
+			}
+		}
+		trigger = {
+			owns = 4987
+			OR = {
+				is_at_war = no
+				5204 = { controlled_by = ROOT }
+			}
+		}
+		effect = {
+			custom_tooltip = myo_unseal_palanquin_unlock_tt
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.11
+				effect = "custom_tooltip = MYO_unseal_the_saint_ev_tt"
+			}
+		}
+	}
+}
+
+MYO_shared_slot_4 = {
+	slot = 4
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_umbrella_by_the_gate = {
+		icon = mission_myo_loyal_umbrella
+		required_missions = { }
+		position = 1
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5129
+				province_id = 5130
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					exists = KOG
+					KOG = {
+						is_at_war = no
+						alliance_with = ROOT
+						has_opinion = { who = ROOT value = 125 }
+					}
+				}
+				AND = {
+					owns = 5129
+					owns = 5130
+				}
+			}
+		}
+		effect = {
+			5129 = {
+				add_base_production = 2
+				add_province_modifier = {
+					name = myo_kogasa_bellows_prov
+					duration = -1
+				}
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.4
+				effect = "custom_tooltip = MYO_umbrella_by_the_gate_ev_tt"
+			}
+		}
+	}
+
+	MYO_tatara_ironworks = {
+		icon = mission_myo_umbrella_smith
+		required_missions = { MYO_umbrella_by_the_gate }
+		position = 2
+		provinces_to_highlight = {
+			province_id = 5129
+		}
+		trigger = {
+			5129 = {
+				country_or_non_sovereign_subject_holds = ROOT
+				OR = {
+					development = 19
+					has_building = workshop
+					has_building = counting_house
+				}
+			}
+			OR = {
+				NOT = { exists = KOG }
+				KOG = {
+					is_subject_of = ROOT
+					NOT = { liberty_desire = 25 }
+				}
+			}
+		}
+		effect = {
+			5129 = {
+				if = {
+					limit = {
+						has_dlc = "Dharma"
+						province_has_center_of_trade_of_level = 1
+						NOT = { province_has_center_of_trade_of_level = 2 }
+					}
+					add_center_of_trade_level = 1
+				}
+				else = {
+					add_base_production = 2
+				}
+				add_or_upgrade_production_building = yes
+			}
 			add_country_modifier = {
-				name = myo_sutra_scroll_mod
+				name = myo_tatara_forges_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_sutra_of_deliverance = {
+		icon = mission_touhou_kanako_magic
+		required_missions = { MYO_refit_the_palanquin MYO_corridor_to_the_rift }
+		position = 4
+		provinces_to_highlight = {
+			province_id = 4987
+		}
+		trigger = {
+			OR = {
+				AND = {
+					has_dlc = "Mandate of Heaven"
+					harmony = 65
+				}
+				prestige = 35
+			}
+			adm_power = 50
+			mil_power = 50
+		}
+		effect = {
+			add_adm_power = 50
+			add_dip_power = 50
+			add_mil_power = 50
+			custom_tooltip = myo_sutra_deliverance_ready_tt
+			hidden_effect = {
+				set_country_flag = myo_sutra_deliverance_prepared
+			}
+		}
+	}
+}
+
+MYO_shared_slot_5 = {
+	slot = 5
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_lights_over_mountain = {
+		icon = mission_myo_unidentifiable_vassal
+		required_missions = { }
+		position = 1
+		provinces_to_highlight = {
+			province_id = 5360
+		}
+		trigger = {
+			OR = {
+				AND = {
+					exists = NUE
+					OR = {
+						NUE = { has_opinion = { who = ROOT value = 100 } }
+						has_spy_network_in = { who = NUE value = 25 }
+					}
+				}
+				owns = 5360
+			}
+		}
+		effect = {
+			add_dip_power = 50
+			add_prestige_or_monarch_power = { amount = 15 }
+			custom_tooltip = myo_nue_envoy_open_tt
+		}
+	}
+
+	MYO_seeds_of_unknown_form = {
+		icon = mission_myo_pagoda_missing
+		required_missions = { MYO_lights_over_mountain }
+		position = 2
+		provinces_to_highlight = {
+			province_id = 5360
+		}
+		trigger = {
+			mission_completed = MYO_descent_to_former_hell
+			OR = {
+				AND = {
+					exists = NUE
+					NUE = {
+						is_at_war = no
+						has_opinion = { who = ROOT value = 125 }
+					}
+				}
+				owns = 5360
+			}
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_seeds_unknown_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.8
+				effect = "custom_tooltip = MYO_seeds_of_unknown_form_ev_tt"
+			}
+		}
+	}
+
+	MYO_corridor_to_the_rift = {
+		icon = mission_myo_road_to_makai
+		required_missions = { MYO_seeds_of_unknown_form }
+		position = 3
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5182
+				province_id = 5183
+				province_id = 5185
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					exists = OKR
+					OR = {
+						alliance_with = OKR
+						has_military_access_to = OKR
+						OKR = { has_opinion = { who = ROOT value = 100 } }
+					}
+				}
+				has_spy_network_in = { who = MKI value = 30 }
+				5182 = { controlled_by = ROOT }
+				5183 = { controlled_by = ROOT }
+				5185 = { controlled_by = ROOT }
+				owns = 5183
+			}
+		}
+		effect = {
+			makai_region = {
+				discover_country = ROOT
+			}
+			add_country_modifier = {
+				name = myo_dimensional_pacts_mod
 				duration = -1
 			}
 		}
@@ -738,1052 +806,2657 @@ myo_shared_pagoda_slot1 = {
 }
 
 ########################################
-# SHARED ACT II-III: OUTSIDE WORLD (SLOT 5)
+# PART 2A: PATH 1 — WRATH OF THE YOUKAI (30 MISSIONS, ROWS 6-13)
 ########################################
-myo_shared_outside_slot5 = {
-	slot = 5
+
+MYO_wrath_slot_1 = {
+	slot = 1
 	generic = no
 	ai = yes
+	has_country_shield = yes
 	potential = {
 		OR = {
 			tag = MYO
 			tag = ROH
 		}
+		has_country_flag = myo_path_wrath
+		NOT = { map_setup = map_setup_random }
 	}
-	has_country_shield = yes
 
-	MYO_mamizous_road_home = {
-		icon = mission_myo_mamizou_road
+	MYO_wrath_return_to_pandaemonium = {
+		icon = mission_myo_asura_shinki
+		required_missions = { }
 		position = 6
-		required_missions = { MYO_unidentifiable_vassal }
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5019
+				province_id = 5020
+			}
+		}
 		trigger = {
-			NOT = { has_country_flag = myo_blocked_byakuren }
-			dip_tech = 7
-			num_of_ports = 1
+			OR = {
+				AND = {
+					exists = MKI
+					alliance_with = MKI
+					MKI = { has_opinion = { who = ROOT value = 150 } }
+				}
+				AND = {
+					5019 = { country_or_non_sovereign_subject_holds = ROOT }
+					5020 = { country_or_non_sovereign_subject_holds = ROOT }
+				}
+			}
 		}
 		effect = {
-			th_enable_exploration_without_explo_ideas = yes
-			japan_region = { discover_country = ROOT }
-			korea_region = { discover_country = ROOT }
-			1832 = {
-				if = {
-					limit = {
-						NOT = { is_core = ROOT }
-						NOT = { is_permanent_claim = ROOT }
+			custom_tooltip = myo_unlock_grimoire_school_1_tt
+			hidden_effect = {
+				set_country_flag = myo_grimoire_unlocked
+				set_country_flag = myo_grimoire_school_1
+				change_variable = { which = myo_arcane_mastery value = 25 }
+				th_myo_add_arcane_charge = { amount = 40 }
+			}
+			give_claims = { area = Makai_coast_state }
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.30
+				effect = "custom_tooltip = MYO_wrath_return_to_pandaemonium_ev_tt"
+			}
+		}
+	}
+
+	MYO_wrath_shinkis_covenant = {
+		icon = mission_touhou_empress_shinki
+		required_missions = { MYO_wrath_return_to_pandaemonium }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5214
+				area = Rika_state
+				area = World_of_fantasies
+			}
+		}
+		trigger = {
+			custom_trigger_tooltip = {
+				tooltip = myo_cast_2_school_1_tt
+				check_variable = { which = myo_grimoire_school_1_casts value = 2 }
+			}
+			OR = {
+				5214 = { country_or_non_sovereign_subject_holds = ROOT }
+				AND = {
+					exists = MKI
+					MKI = { trust = { who = ROOT value = 80 } }
+				}
+			}
+		}
+		effect = {
+			give_claims = { area = Rika_state }
+			give_claims = { area = World_of_fantasies }
+			custom_tooltip = myo_empower_grimoire_school_1_tt
+			hidden_effect = {
+				set_country_flag = myo_grimoire_school_1_emp
+			}
+			add_country_modifier = {
+				name = myo_pandaemonium_synergy_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			unlock_estate_privilege = {
+				estate_privilege = th_myo_demon_world_covenant
+			}
+			hidden_effect = {
+				set_country_flag = myo_unlocked_demon_covenant_priv
+			}
+		}
+	}
+
+	MYO_wrath_seek_reimaden = {
+		icon = mission_touhou_evil_mima
+		required_missions = { MYO_wrath_shinkis_covenant }
+		position = 8
+		provinces_to_highlight = {
+			province_id = 5034
+		}
+		trigger = {
+			OR = {
+				5034 = { country_or_non_sovereign_subject_holds = ROOT }
+				5034 = { controlled_by = ROOT }
+				AND = {
+					exists = MIM
+					MIM = { has_opinion = { who = ROOT value = 135 } }
+					dip_power = 100
+					mil_power = 100
+				}
+			}
+		}
+		effect = {
+			give_claims = { area = Forest_of_magic }
+			custom_tooltip = myo_unlock_grimoire_school_2_tt
+			hidden_effect = {
+				set_country_flag = myo_grimoire_school_2
+				change_variable = { which = myo_arcane_mastery value = 20 }
+				th_myo_add_arcane_charge = { amount = 25 }
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_option_insight = {
+				id = flavor_myo.31
+				option_1 = "add_mil_power = 50 th_myo_add_dread_effect = { amount = 15 }"
+				option_2 = "add_dip_power = -50 add_adm_power = 75"
+			}
+		}
+	}
+
+	MYO_wrath_astral_sorcery = {
+		icon = mission_touhou_mima_magic
+		required_missions = { MYO_wrath_seek_reimaden }
+		position = 9
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5034
+				province_id = 4976
+			}
+		}
+		trigger = {
+			custom_trigger_tooltip = {
+				tooltip = myo_cast_2_school_2_tt
+				check_variable = { which = myo_grimoire_school_2_casts value = 2 }
+			}
+			OR = {
+				5034 = { country_or_non_sovereign_subject_holds = ROOT }
+				4976 = { country_or_non_sovereign_subject_holds = ROOT }
+				custom_trigger_tooltip = {
+					tooltip = myo_arcane_mastery_45_tt
+					check_variable = { which = myo_arcane_mastery value = 45 }
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_empower_grimoire_school_2_tt
+			hidden_effect = {
+				set_country_flag = myo_grimoire_school_2_emp
+			}
+			add_country_modifier = {
+				name = myo_astral_sutra_barrage_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_wrath_grand_grimoire = {
+		icon = mission_touhou_byakurens_magic
+		required_missions = { MYO_wrath_astral_sorcery MYO_wrath_lessons_of_ancient_terror }
+		position = 10
+		provinces_to_highlight = {
+			province_id = 4987
+		}
+		trigger = {
+			custom_trigger_tooltip = {
+				tooltip = myo_all_grimoire_schools_tt
+				has_country_flag = myo_grimoire_school_1
+				has_country_flag = myo_grimoire_school_2
+				has_country_flag = myo_grimoire_school_3
+				check_variable = { which = myo_grimoire_total_casts value = 6 }
+			}
+			4987 = {
+				owned_by = ROOT
+				OR = {
+					AND = {
+						has_dlc = "Leviathan"
+						has_great_project = { type = th_monument_myouren_temple tier = 3 }
 					}
+					development = 35
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_grimoire_capstone_tt
+			custom_tooltip = myo_dread_cathedrals_tt
+			hidden_effect = {
+				set_country_flag = myo_grimoire_capstone
+				set_country_flag = myo_dread_cathedrals
+				every_owned_province = {
+					limit = {
+						OR = {
+							has_building = temple
+							has_building = cathedral
+						}
+					}
+					add_province_modifier = {
+						name = myo_dread_cathedral_prov
+						duration = -1
+					}
+				}
+			}
+			add_country_modifier = {
+				name = myo_grand_grimoire_admin_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.32
+				effect = "custom_tooltip = MYO_wrath_grand_grimoire_ev_tt"
+			}
+		}
+	}
+}
+
+MYO_wrath_slot_2 = {
+	slot = 2
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_wrath
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_wrath_cast_off_precepts = {
+		icon = mission_myo_asura_masks
+		required_missions = { MYO_unseal_the_saint }
+		position = 6
+		provinces_to_highlight = {
+			OR = {
+				area = Shinkirou_state
+				area = Land_of_the_black_doors
+				area = Eastern_youkai_forest
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			has_government_power = {
+				mechanic_type = th_myo_dread_mechanic
+				power_type = th_myo_dread_power
+				value = 25
+			}
+			army_size_percentage = 1.0
+		}
+		effect = {
+			give_claims = { area = Shinkirou_state }
+			give_claims = { area = Land_of_the_black_doors }
+			give_claims = { area = Eastern_youkai_forest }
+			custom_tooltip = SEPERATOR_TOOLTIP
+			custom_tooltip = myo_unlock_dread_btn2_and_omen_tt
+			unlock_estate_privilege = {
+				estate_privilege = th_myo_right_of_night_hunt
+			}
+			hidden_effect = {
+				set_country_flag = myo_unlocked_dread_btn2
+				set_country_flag = myo_unlocked_night_parade_omen
+				set_country_flag = myo_unlocked_night_hunt_priv
+			}
+		}
+	}
+
+	MYO_wrath_gather_wild_youkai = {
+		icon = mission_myo_asura_nightmare
+		required_missions = { MYO_wrath_cast_off_precepts }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				area = Shinkirou_state
+				area = Land_of_the_black_doors
+				area = Eastern_youkai_forest
+				area = Sunny_plains
+				area = Perfect_cut_coast
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			OR = {
+				NOT = { exists = KOG }
+				KOG = { is_subject_of = ROOT NOT = { liberty_desire = 25 } }
+			}
+			OR = {
+				NOT = { exists = NUE }
+				NUE = { is_subject_of = ROOT NOT = { liberty_desire = 25 } }
+			}
+			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+				value = 5
+				OR = {
+					area = Shinkirou_state
+					area = Land_of_the_black_doors
+					area = Eastern_youkai_forest
+				}
+			}
+		}
+		effect = {
+			give_claims = { area = Rika_state }
+			give_claims = { area = Sunny_plains }
+			give_claims = { area = Perfect_cut_coast }
+			give_claims = { area = Gengetsu_state }
+			if = {
+				limit = { KOG = { is_subject_of = ROOT } }
+				inherit = KOG
+			}
+			if = {
+				limit = { NUE = { is_subject_of = ROOT } }
+				inherit = NUE
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			th_unlock_mercenary_company = {
+				mercenary_company = merc_th_myo_night_parade
+			}
+			hidden_effect = {
+				set_country_flag = myo_unlocked_night_parade_merc
+			}
+		}
+	}
+
+	MYO_wrath_garden_of_the_sun = {
+		icon = mission_myo_asura_yuuka
+		required_missions = { MYO_wrath_gather_wild_youkai }
+		position = 8
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5002
+				province_id = 5004
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					OR = {
+						5002 = { country_or_non_sovereign_subject_holds = ROOT }
+						5002 = { controlled_by = ROOT }
+					}
+					OR = {
+						5004 = { country_or_non_sovereign_subject_holds = ROOT }
+						5004 = { controlled_by = ROOT }
+					}
+				}
+				AND = {
+					exists = SFF
+					SFF = {
+						alliance_with = ROOT
+						has_opinion = { who = ROOT value = 135 }
+					}
+					has_government_power = {
+						mechanic_type = th_myo_dread_mechanic
+						power_type = th_myo_dread_power
+						value = 50
+					}
+				}
+			}
+		}
+		effect = {
+			country_event_with_option_insight = {
+				id = flavor_myo.33
+				option_1 = "custom_tooltip = MYO_wrath_yuuka_force_tt"
+				option_2 = "custom_tooltip = MYO_wrath_yuuka_pact_tt"
+			}
+		}
+	}
+
+	MYO_wrath_lessons_of_ancient_terror = {
+		icon = mission_touhou_yuuka_ominous
+		required_missions = { MYO_wrath_garden_of_the_sun }
+		position = 9
+		provinces_to_highlight = {
+			OR = {
+				area = Foot_of_youkai_mountains
+				area = Northern_youkai_mountains
+				area = North_tengu_plains
+				area = Youkai_Mountains
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			advisor = th_advisor_yuuka_asura
+			has_government_power = {
+				mechanic_type = th_myo_dread_mechanic
+				power_type = th_myo_dread_power
+				value = 60
+			}
+		}
+		effect = {
+			give_claims = { area = Foot_of_youkai_mountains }
+			give_claims = { area = Northern_youkai_mountains }
+			give_claims = { area = North_tengu_plains }
+			give_claims = { area = Youkai_Mountains }
+			custom_tooltip = myo_unlock_grimoire_school_3_tt
+			custom_tooltip = myo_upgrade_night_hunt_priv_tt
+			hidden_effect = {
+				set_country_flag = myo_grimoire_school_3
+				set_country_flag = myo_upgraded_night_hunt_priv
+				change_variable = { which = myo_arcane_mastery value = 25 }
+				th_myo_add_arcane_charge = { amount = 25 }
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.34
+				effect = "custom_tooltip = MYO_wrath_lessons_of_ancient_terror_ev_tt"
+			}
+		}
+	}
+
+	MYO_wrath_youkai_mountain_submission = {
+		icon = mission_touhou_youkai_mountain
+		required_missions = { MYO_wrath_lessons_of_ancient_terror }
+		position = 10
+		provinces_to_highlight = {
+			OR = {
+				area = Foot_of_youkai_mountains
+				area = Northern_youkai_mountains
+				area = North_tengu_plains
+				area = Youkai_Mountains
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+				value = 8
+				OR = {
+					area = Foot_of_youkai_mountains
+					area = Northern_youkai_mountains
+					area = North_tengu_plains
+					area = Youkai_Mountains
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_upgrade_night_parade_omen_tt
+			hidden_effect = {
+				set_country_flag = myo_upgraded_night_parade_omen
+			}
+			add_country_modifier = {
+				name = myo_tengu_press_seized_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_wrath_legions_of_hundred_demons = {
+		icon = mission_touhou_army
+		required_missions = { MYO_wrath_grand_grimoire MYO_wrath_youkai_mountain_submission }
+		position = 11
+		trigger = {
+			has_government_power = {
+				mechanic_type = th_myo_dread_mechanic
+				power_type = th_myo_dread_power
+				value = 80
+			}
+			OR = {
+				army_professionalism = 0.50
+				army_tradition = 75
+			}
+		}
+		effect = {
+			custom_tooltip = myo_upgrade_dread_btn2_tt
+			hidden_effect = {
+				set_country_flag = myo_upgraded_dread_btn2
+			}
+			add_country_modifier = {
+				name = myo_hundred_demons_fire_mod
+				duration = -1
+			}
+		}
+	}
+}
+
+MYO_wrath_slot_3 = {
+	slot = 3
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_wrath
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_wrath_bells_at_midnight = {
+		icon = mission_touhou_imperishable_night
+		required_missions = { MYO_unseal_the_saint }
+		position = 6
+		provinces_to_highlight = {
+			OR = {
+				area = Human_state
+				area = Kourindou_state
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = myo_omened_hmc_tt
+					has_country_flag = myo_omened_hmc
+				}
+				has_spy_network_in = { who = HMC value = 30 }
+				4978 = { country_or_non_sovereign_subject_holds = ROOT }
+				NOT = { exists = HMC }
+			}
+		}
+		effect = {
+			give_claims = { area = Human_state }
+			give_claims = { area = Kourindou_state }
+			th_myo_add_dread_effect = { amount = 20 }
+			if = {
+				limit = {
+					exists = HMC
+					HMC = { ai = yes }
+				}
+				HMC = {
+					add_country_modifier = {
+						name = myo_hmc_midnight_fear_debuff
+						duration = 1825
+					}
+				}
+			}
+		}
+	}
+
+	MYO_wrath_curfew_over_village = {
+		icon = mission_touhou_burning_human_capital
+		required_missions = { MYO_wrath_bells_at_midnight }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				area = Human_state
+				area = Kourindou_state
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			4978 = { country_or_non_sovereign_subject_holds = ROOT }
+			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+				value = 6
+				OR = {
+					area = Human_state
+					area = Kourindou_state
+				}
+			}
+		}
+		effect = {
+			give_claims = { area = Northern_senkai }
+			give_claims = { area = Eastern_senkai }
+			give_claims = { area = Senkai_state }
+			5014 = {
+				if = {
+					limit = { NOT = { is_core = ROOT } NOT = { is_permanent_claim = ROOT } }
 					add_permanent_claim = ROOT
 				}
 			}
-			add_country_modifier = {
-				name = myo_mamizou_road_mod
-				duration = 9125
+			custom_tooltip = myo_upgrade_dread_btn1_tt
+			hidden_effect = {
+				set_country_flag = myo_upgraded_dread_btn1
 			}
-		}
-	}
-
-	MYO_the_mountain_of_the_flying_bowl = {
-		icon = mission_touhou_buddha_bowl
-		position = 7
-		required_missions = { MYO_mamizous_road_home }
-		provinces_to_highlight = {
-			province_id = 1832
-		}
-		trigger = {
-			OR = {
-				owns = 1832
-				AND = {
-					1832 = {
-						owner = {
-							has_opinion = {
-								who = ROOT
-								value = 100
-							}
-						}
-					}
-					years_of_income = 2
+			4978 = {
+				add_province_modifier = {
+					name = myo_hmc_curfew_prov
+					duration = -1
 				}
 			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.18 }
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.35
+				effect = "custom_tooltip = MYO_wrath_curfew_over_village_ev_tt"
+			}
 		}
 	}
 
-	MYO_a_harbour_for_murasa = {
-		icon = mission_myo_murasa_harbour
+	MYO_wrath_shatter_senkai = {
+		icon = mission_myo_asura_mausoleum
+		required_missions = { MYO_wrath_curfew_over_village MYO_wrath_plunder_kourindou }
 		position = 8
-		required_missions = { MYO_the_mountain_of_the_flying_bowl }
 		provinces_to_highlight = {
 			OR = {
-				province_id = 1021
-				province_id = 4187
+				province_id = 5025
+				province_id = 5014
+				owned_by = SNK
 			}
 		}
 		trigger = {
+			5025 = { country_or_non_sovereign_subject_holds = ROOT }
+			5014 = { country_or_non_sovereign_subject_holds = ROOT }
 			OR = {
-				owns_core_province = 1021
-				owns_core_province = 4187
+				NOT = { exists = SNK }
+				SNK = { is_subject_of = ROOT }
+				SNK = { NOT = { num_of_cities = 3 } }
 			}
-			navy_size = 15
 		}
 		effect = {
-			define_admiral = {
-				name = "Minamitsu Murasa"
-				fire = 4
-				shock = 5
-				manuever = 5
-				siege = 2
-				female = yes
-			}
-			if = {
-				limit = { owns_core_province = 1021 }
-				1021 = { add_building = grand_shipyard }
-			}
-			else_if = {
-				limit = { owns_core_province = 4187 }
-				4187 = { add_building = grand_shipyard }
-			}
+			# Full contiguous permanent-claim corridors to HKR (4955), MHG (4989), and MRY (4998)
+			give_claims = { area = Forest_coast_state }
+			give_claims = { area = Ran_state }
+			give_claims = { area = Eastern_mountains }
+			give_claims = { area = Mayohiga_state }
+			give_claims = { area = Hakurei_state }
+			give_claims = { area = Hakurei_peninsula_state }
+			give_claims = { area = Youkai_Mountains }
+			give_claims = { area = Moriya_state }
+			give_claims = { area = Moriya_coast_state }
+			th_myo_add_dread_effect = { amount = 25 }
 			add_country_modifier = {
-				name = myo_murasa_harbour_mod
+				name = myo_shattered_mausoleum_mod
 				duration = -1
 			}
-			kinai_area = {
-				limit = {
-					NOT = { is_core = ROOT }
-					NOT = { is_permanent_claim = ROOT }
-				}
-				add_permanent_claim = ROOT
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.36
+				effect = "custom_tooltip = MYO_wrath_shatter_senkai_ev_tt"
 			}
 		}
 	}
 
-	MYO_temples_of_the_home_islands = {
-		icon = mission_touhou_shrines
+	MYO_wrath_coalition_of_shrines = {
+		icon = mission_myo_dharma_verdict
+		required_missions = { MYO_wrath_shatter_senkai }
 		position = 9
-		required_missions = { MYO_a_harbour_for_murasa }
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4955
+				province_id = 4998
+			}
+		}
+		trigger = {
+			OR = {
+				4955 = { controlled_by = ROOT }
+				4955 = { country_or_non_sovereign_subject_holds = ROOT }
+			}
+			OR = {
+				4998 = { controlled_by = ROOT }
+				4998 = { country_or_non_sovereign_subject_holds = ROOT }
+			}
+		}
+		effect = {
+			add_permanent_power_projection = {
+				type = 25_permanent_power_projection
+				amount = 25
+			}
+			custom_tooltip = myo_unlock_dread_btn3_and_cb_tt
+			hidden_effect = {
+				set_country_flag = myo_unlocked_dread_btn3
+				set_country_flag = myo_unlocked_night_parade_cb
+				set_country_flag = myo_wrath_upgraded
+			}
+			add_government_reform = th_myo_asura_theocracy_reform
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.37
+				effect = "custom_tooltip = MYO_wrath_coalition_of_shrines_ev_tt"
+			}
+		}
+	}
+
+	MYO_wrath_tear_the_gap_sage = {
+		icon = mission_touhou_mastermind_yukari
+		required_missions = { MYO_wrath_coalition_of_shrines }
+		position = 10
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4989
+				owned_by = MHG
+			}
+		}
+		trigger = {
+			4989 = { country_or_non_sovereign_subject_holds = ROOT }
+			OR = {
+				NOT = { exists = MHG }
+				MHG = { is_subject_of = ROOT }
+				MHG = { NOT = { num_of_cities = 3 } }
+			}
+		}
+		effect = {
+			gensokyo_superregion = {
+				limit = { NOT = { is_core = ROOT } NOT = { is_permanent_claim = ROOT } }
+				add_permanent_claim = ROOT
+			}
+			add_country_modifier = {
+				name = myo_torn_barrier_mod
+				duration = -1
+			}
+			custom_tooltip = myo_palanquin_fort_upgrade_tt
+			hidden_effect = {
+				set_country_flag = myo_palanquin_fort_upgrade
+				if = {
+					limit = { has_country_flag = myo_palanquin_is_airborne }
+					add_country_modifier = {
+						name = myo_airborne_palanquin_fort_bonus
+						duration = -1
+					}
+				}
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.38
+				effect = "custom_tooltip = MYO_wrath_tear_the_gap_sage_ev_tt"
+			}
+		}
+	}
+
+	MYO_wrath_throne_of_gensokyo = {
+		icon = mission_myo_asura_empire
+		required_missions = { MYO_wrath_tear_the_gap_sage }
+		position = 11
+		provinces_to_highlight = {
+			superregion = gensokyo_superregion
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			4987 = { country_or_non_sovereign_subject_holds = ROOT }
+			4978 = { country_or_non_sovereign_subject_holds = ROOT }
+			5025 = { country_or_non_sovereign_subject_holds = ROOT }
+			4955 = { country_or_non_sovereign_subject_holds = ROOT }
+			4998 = { country_or_non_sovereign_subject_holds = ROOT }
+			4989 = { country_or_non_sovereign_subject_holds = ROOT }
+			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+				value = 65
+				superregion = gensokyo_superregion
+			}
+		}
+		effect = {
+			custom_tooltip = myo_wrath_throne_dev_tt
+			hidden_effect = {
+				for = {
+					amount = 10
+					effect = "
+						random_owned_province = {
+							limit = {
+								superregion = gensokyo_superregion
+								NOT = { has_province_flag = myo_throne_dev_buffed }
+							}
+							set_province_flag = myo_throne_dev_buffed
+							add_base_manpower = 1
+							add_base_production = 1
+						}
+					"
+				}
+				every_owned_province = {
+					clr_province_flag = myo_throne_dev_buffed
+				}
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			custom_tooltip = myo_palanquin_upgrade_50_tt
+			hidden_effect = {
+				set_country_flag = myo_palanquin_upgraded
+				if = {
+					limit = { has_country_flag = myo_palanquin_is_stationary }
+					th_myo_apply_stationary_palanquin = yes
+				}
+				else_if = {
+					limit = { has_country_flag = myo_palanquin_is_airborne }
+					th_myo_apply_airborne_palanquin = yes
+				}
+			}
+		}
+	}
+
+	MYO_wrath_dusk_over_japan = {
+		icon = mission_japanese_samurai
+		required_missions = {
+			MYO_wrath_legions_of_hundred_demons
+			MYO_wrath_throne_of_gensokyo
+			MYO_wrath_citadel_of_dark_lotus
+		}
+		position = 12
+		provinces_to_highlight = {
+			OR = {
+				province_id = 1020
+				region = japan_region
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			owns = 1020
+			num_of_owned_provinces_with = {
+				value = 20
+				NOT = { superregion = gensokyo_superregion }
+			}
+			has_government_power = {
+				mechanic_type = th_myo_dread_mechanic
+				power_type = th_myo_dread_power
+				value = 85
+			}
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_return_of_old_demons_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.39
+				effect = "custom_tooltip = MYO_wrath_dusk_over_japan_ev_tt"
+			}
+		}
+	}
+
+	MYO_wrath_eternal_night_parade = {
+		icon = mission_myo_asura_eternal_night
+		required_missions = { MYO_wrath_dusk_over_japan }
+		position = 13
+		trigger = {
+			has_government_power = {
+				mechanic_type = th_myo_dread_mechanic
+				power_type = th_myo_dread_power
+				value = 100
+			}
+			government_rank = 3
+			total_development = 1000
+		}
+		effect = {
+			custom_tooltip = myo_eternal_night_no_decay_tt
+			hidden_effect = {
+				set_country_flag = myo_eternal_night_flag
+			}
+			add_country_modifier = {
+				name = myo_sovereign_eternal_night_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.40
+				effect = "custom_tooltip = MYO_wrath_eternal_night_parade_ev_tt"
+			}
+		}
+	}
+}
+
+MYO_wrath_slot_4 = {
+	slot = 4
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_wrath
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_wrath_fear_as_worship = {
+		icon = mission_touhou_eiki_buddhism
+		required_missions = { MYO_unseal_the_saint }
+		position = 6
+		provinces_to_highlight = {
+			OR = {
+				area = Forest_of_magic
+				area = Forest_edge_state
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 70
+			}
+			num_of_owned_provinces_with = {
+				value = 5
+				OR = {
+					has_building = temple
+					has_building = cathedral
+				}
+			}
+		}
+		effect = {
+			give_claims = { area = Forest_of_magic }
+			give_claims = { area = Forest_edge_state }
+			custom_tooltip = myo_fear_worship_harmonize_tt
+			hidden_effect = {
+				set_country_flag = myo_fear_worship_harmonize
+			}
+			add_country_modifier = {
+				name = myo_fear_worship_harmony_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_wrath_plunder_kourindou = {
+		icon = mission_touhou_marisa_theft
+		required_missions = { MYO_wrath_fear_as_worship }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4979
+				province_id = 5121
+				area = Forest_of_magic
+				area = Forest_edge_state
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+		}
+		trigger = {
+			4979 = { country_or_non_sovereign_subject_holds = ROOT }
+			5121 = { country_or_non_sovereign_subject_holds = ROOT }
+			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+				value = 3
+				OR = {
+					area = Forest_of_magic
+					area = Forest_edge_state
+				}
+			}
+		}
+		effect = {
+			give_claims = { area = Southern_youkai_mountains }
+			give_claims = { area = Road_to_hell_state }
+			give_claims = { area = Chireiden_state }
+			give_claims = { area = Oni_exclave_state }
+			add_country_modifier = {
+				name = myo_kourindou_archives_mod
+				duration = -1
+			}
+			custom_tooltip = myo_add_20_arcane_charge_tt
+			hidden_effect = {
+				th_myo_add_arcane_charge = { amount = 20 }
+			}
+		}
+	}
+
+	MYO_wrath_subterranean_allies = {
+		icon = mission_touhou_onigashima
+		required_missions = { MYO_wrath_plunder_kourindou }
+		position = 8
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5007
+				province_id = 5008
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					exists = ONI
+					alliance_with = ONI
+					ONI = { has_opinion = { who = ROOT value = 150 } }
+				}
+				AND = {
+					exists = CRD
+					alliance_with = CRD
+					CRD = { has_opinion = { who = ROOT value = 150 } }
+				}
+				AND = {
+					5007 = { country_or_non_sovereign_subject_holds = ROOT }
+					5008 = { country_or_non_sovereign_subject_holds = ROOT }
+				}
+			}
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_oni_vanguard_mod
+				duration = -1
+			}
+			custom_tooltip = myo_mine_prod_bonus_tt
+			hidden_effect = {
+				every_owned_province = {
+					limit = {
+						OR = {
+							trade_goods = gold
+							trade_goods = iron
+							trade_goods = copper
+						}
+					}
+					add_base_production = 2
+				}
+			}
+		}
+	}
+
+	MYO_wrath_extinguish_hakurei = {
+		icon = mission_touhou_shrine_maiden_duel
+		required_missions = { MYO_wrath_shatter_senkai MYO_wrath_subterranean_allies }
+		position = 9
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4955
+				province_id = 4956
+			}
+		}
+		trigger = {
+			owns_core_province = 4955
+			owns_core_province = 4956
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_hakurei_tithe_chest_mod
+				duration = -1
+			}
+			add_adm_power = 100
+			th_myo_add_dread_effect = { amount = 20 }
+		}
+	}
+
+	MYO_wrath_topple_moriya_pillar = {
+		icon = mission_touhou_challenge_moriya
+		required_missions = { MYO_wrath_extinguish_hakurei }
+		position = 10
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4998
+				province_id = 4999
+			}
+		}
+		trigger = {
+			owns_core_province = 4998
+			owns_core_province = 4999
+		}
+		effect = {
+			custom_tooltip = myo_moriya_prod_scaling_tt
+			hidden_effect = {
+				for = {
+					amount = 10
+					effect = "
+						random_owned_province = {
+							limit = {
+								superregion = gensokyo_superregion
+								OR = {
+									has_building = workshop
+									has_building = counting_house
+								}
+								NOT = { has_province_flag = myo_moriya_prod_tick }
+							}
+							set_province_flag = myo_moriya_prod_tick
+							add_base_production = 1
+						}
+					"
+				}
+				every_owned_province = {
+					clr_province_flag = myo_moriya_prod_tick
+				}
+			}
+			add_country_modifier = {
+				name = myo_moriya_tribute_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_wrath_citadel_of_dark_lotus = {
+		icon = mission_touhou_th_inner_shrine
+		required_missions = { MYO_wrath_topple_moriya_pillar MYO_wrath_shadow_across_sea }
+		position = 11
+		trigger = {
+			OR = {
+				crown_land_share = 60
+				absolutism = 50
+			}
+			num_of_owned_provinces_with = {
+				value = 10
+				has_manufactory_trigger = yes
+			}
+		}
+		effect = {
+			custom_tooltip = myo_upgrade_dread_btn3_tt
+			hidden_effect = {
+				set_country_flag = myo_upgraded_dread_btn3
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			unlock_government_reform = {
+				government_reform = th_myo_court_of_dark_lotus_reform
+			}
+		}
+	}
+}
+
+MYO_wrath_slot_5 = {
+	slot = 5
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_wrath
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_wrath_breach_old_portal = {
+		icon = mission_touhou_pirate_ship
+		required_missions = { }
+		position = 6
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5183
+				province_id = 5182
+				province_id = 5185
+				province_id = 5186
+			}
+		}
+		trigger = {
+			owns_core_province = 5183
+			OR = {
+				owns_core_province = 5182
+				owns_core_province = 5185
+				owns_core_province = 5186
+			}
+		}
+		effect = {
+			give_claims = { area = hokuriku_area }
+			give_claims = { area = kinai_area }
+			random_owned_province = {
+				limit = {
+					OR = {
+						province_id = 5182
+						province_id = 5185
+						province_id = 5186
+					}
+					has_port = yes
+				}
+				add_building = grand_shipyard
+				heavy_ship = ROOT
+				heavy_ship = ROOT
+				galley = ROOT
+				galley = ROOT
+				galley = ROOT
+			}
+		}
+	}
+
+	MYO_wrath_phantom_armada = {
+		icon = mission_pirate_fleet
+		required_missions = { MYO_wrath_breach_old_portal }
+		position = 7
+		trigger = {
+			OR = {
+				navy_size = 20
+				navy_size_percentage = 0.90
+			}
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_drowned_captain_anchor_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_wrath_landfall_in_sado = {
+		icon = mission_japanese_fort
+		required_missions = { MYO_wrath_phantom_armada }
+		position = 8
+		provinces_to_highlight = {
+			OR = {
+				province_id = 1024
+				area = hokuriku_area
+			}
+			NOT = { owned_by = ROOT }
+		}
+		trigger = {
+			OR = {
+				owns = 1024
+				num_of_owned_provinces_with = {
+					value = 3
+					region = japan_region
+				}
+			}
+		}
+		effect = {
+			give_claims = { region = japan_region }
+			custom_tooltip = myo_unlock_mamizou_advisor_tt
+			hidden_effect = {
+				set_country_flag = myo_unlocked_mamizou_advisor
+			}
+			add_country_modifier = {
+				name = myo_mamizou_wrath_spies_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_wrath_terror_of_home_islands = {
+		icon = mission_asian_city
+		required_missions = { MYO_wrath_landfall_in_sado }
+		position = 9
 		provinces_to_highlight = {
 			region = japan_region
 			NOT = { country_or_non_sovereign_subject_holds = ROOT }
 		}
 		trigger = {
 			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
-				value = 10
+				value = 12
 				region = japan_region
 			}
 		}
 		effect = {
-			add_accepted_culture = japanese
-			add_country_modifier = {
-				name = myo_home_islands_mod
-				duration = -1
+			give_claims = { region = korea_region }
+			give_claims = { area = south_jiangsu_area }
+			give_claims = { area = zhejiang_area }
+			give_claims = { area = hebei_area }
+			4987 = {
+				add_base_tax = 2
+				add_base_production = 2
+				add_base_manpower = 2
 			}
-			japan_region = {
-				limit = {
-					NOT = { is_core = ROOT }
-					NOT = { is_permanent_claim = ROOT }
-				}
-				add_permanent_claim = ROOT
+			add_country_modifier = {
+				name = myo_shogunate_haunted_mod
+				duration = -1
 			}
 		}
 	}
 
-	MYO_into_the_buddhist_lands = {
-		icon = mission_protect_lankan_buddhism
+	MYO_wrath_shadow_across_sea = {
+		icon = mission_junk_boat
+		required_missions = { MYO_wrath_terror_of_home_islands }
 		position = 10
-		required_missions = { MYO_temples_of_the_home_islands }
-		trigger = {
-			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
-				value = 15
-				NOT = { superregion = gensokyo_superregion }
-			}
-		}
-		effect = {
-			china_superregion = { discover_country = ROOT }
-			tibet_region = { discover_country = ROOT }
-			india_superregion = { discover_country = ROOT }
-			2095 = {
-				if = {
-					limit = {
-						NOT = { is_core = ROOT }
-						NOT = { is_permanent_claim = ROOT }
-					}
-					add_permanent_claim = ROOT
-				}
-			}
-			add_country_modifier = {
-				name = myo_buddhist_lands_mod
-				duration = -1
-			}
-		}
-	}
-}
-
-########################################
-# PATH 1: ASURA (SLOTS 2, 3, 4)
-########################################
-myo_asura_slot2 = {
-	slot = 2
-	generic = no
-	ai = yes
-	potential = {
-		tag = MYO
-		has_country_flag = myo_path_asura
-	}
-	has_country_shield = yes
-
-	MYO_asura_shinkis_blessing = {
-		icon = mission_myo_asura_shinki
-		position = 8
-		required_missions = { MYO_asura_drop_the_masks }
 		provinces_to_highlight = {
-			province_id = 5204
-		}
-		trigger = {
 			OR = {
-				AND = {
-					exists = MKI
-					MKI = {
-						has_opinion = {
-							who = ROOT
-							value = 125
-						}
-					}
-				}
-				AND = {
-					owns_core_province = 5204
-					adm_tech = 7
-				}
+				region = korea_region
+				area = south_jiangsu_area
+				area = zhejiang_area
+				area = hebei_area
 			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.33 }
-		}
-	}
-
-	MYO_asura_kogasa_nue_nightmare = {
-		icon = mission_myo_asura_nightmare
-		position = 10
-		required_missions = { MYO_asura_shinkis_blessing }
-		trigger = {
-			army_tradition = 50
-			OR = {
-				army_professionalism = 0.30
-				army_size = 35
-			}
-			has_leader_with = {
-				shock = 4
-				general = yes
-			}
-		}
-		effect = {
-			custom_tooltip = myo_upgrade_parade_tt
-			set_country_flag = myo_upgraded_parade
-			add_country_modifier = {
-				name = myo_nightmare_shock_mod
-				duration = -1
-			}
-		}
-	}
-}
-
-myo_asura_slot3 = {
-	slot = 3
-	generic = no
-	ai = yes
-	potential = {
-		tag = MYO
-		has_country_flag = myo_path_asura
-	}
-	has_country_shield = yes
-
-	MYO_asura_drop_the_masks = {
-		icon = mission_myo_asura_masks
-		position = 7
-		required_missions = { MYO_dharma_verdict }
-		trigger = {
-			army_size_percentage = 1
-			num_of_generals = 2
-		}
-		effect = {
-			country_event = { id = flavor_myo.30 }
-		}
-	}
-
-	MYO_asura_shatter_mausoleum = {
-		icon = mission_myo_asura_mausoleum
-		position = 8
-		required_missions = { MYO_asura_drop_the_masks }
-		provinces_to_highlight = {
-			province_id = 5025
-		}
-		trigger = {
-			owns_or_non_sovereign_subject_of = 5025
-			OR = {
-				NOT = { exists = SNK }
-				SNK = { is_subject_of = ROOT }
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.31 }
-		}
-	}
-
-	MYO_asura_tax_of_fear = {
-		icon = mission_touhou_burning_human_capital
-		position = 9
-		required_missions = { MYO_asura_shatter_mausoleum }
-		provinces_to_highlight = {
-			province_id = 4978
-		}
-		trigger = {
-			owns_core_province = 4978
-			4978 = {
-				area_for_scope_province = {
-					type = all
-					owned_by = ROOT
-				}
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.32 }
-		}
-	}
-
-	MYO_asura_coalition_of_faith = {
-		icon = mission_touhou_shrine_maiden_duel
-		position = 10
-		required_missions = { MYO_asura_tax_of_fear }
-		trigger = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = myo_won_coalition_of_faith_tt
-					has_country_flag = myo_won_coalition_of_faith
-				}
-				AND = {
-					OR = { NOT = { exists = HKR } HKR = { is_subject_of = ROOT } }
-					OR = { NOT = { exists = MRY } MRY = { is_subject_of = ROOT } }
-				}
-			}
-		}
-		effect = {
-			add_country_modifier = {
-				name = myo_coalition_victory
-				duration = -1
-			}
-			add_power_projection = {
-				type = myo_coalition_victory_pp
-				amount = 25
-			}
-			custom_tooltip = th_permanent_power_projection_tooltip
-			gensokyo_superregion = {
-				limit = {
-					NOT = { is_core = ROOT }
-					NOT = { is_permanent_claim = ROOT }
-				}
-				add_permanent_claim = ROOT
-			}
-		}
-	}
-
-	MYO_asura_empire_of_hundred_demons = {
-		icon = mission_myo_asura_empire
-		position = 11
-		required_missions = { MYO_asura_coalition_of_faith MYO_asura_kogasa_nue_nightmare }
-		provinces_to_highlight = {
-			superregion = gensokyo_superregion
 			NOT = { country_or_non_sovereign_subject_holds = ROOT }
 		}
 		trigger = {
-			gensokyo_superregion = {
-				type = all
-				country_or_non_sovereign_subject_holds = ROOT
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.35 }
-		}
-	}
-
-	MYO_asura_eternal_night = {
-		icon = mission_myo_asura_eternal_night
-		position = 12
-		required_missions = { MYO_asura_empire_of_hundred_demons MYO_asura_remind_the_outside }
-		trigger = {
 			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
-				value = 60
-				NOT = { superregion = gensokyo_superregion }
-			}
-			is_great_power = yes
-			NOT = { great_power_rank = 4 }
-		}
-		effect = {
-			country_event = { id = flavor_myo.36 }
-		}
-	}
-}
-
-myo_asura_slot4 = {
-	slot = 4
-	generic = no
-	ai = yes
-	potential = {
-		tag = MYO
-		has_country_flag = myo_path_asura
-	}
-	has_country_shield = yes
-
-	MYO_asura_primal_youkai = {
-		icon = mission_myo_asura_yuuka
-		position = 9
-		required_missions = { MYO_asura_shatter_mausoleum }
-		trigger = {
-			OR = {
-				NOT = { exists = SFF }
-				SFF = { is_subject_of = ROOT }
-				has_won_war_against = { who = SFF }
-				AND = {
-					alliance_with = SFF
-					SFF = {
-						trust = { who = ROOT value = 60 }
-					}
-					power_projection = 50
-				}
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.34 }
-		}
-	}
-
-	MYO_asura_remind_the_outside = {
-		icon = mission_touhou_hakurai_barrier
-		position = 11
-		required_missions = { MYO_into_the_buddhist_lands }
-		trigger = {
-			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
-				value = 25
-				NOT = { superregion = gensokyo_superregion }
-			}
-		}
-		effect = {
-			china_superregion = {
-				limit = {
-					NOT = { is_core = ROOT }
-					NOT = { is_permanent_claim = ROOT }
-				}
-				add_permanent_claim = ROOT
-			}
-			add_country_modifier = {
-				name = myo_remind_outside_mod
-				duration = -1
-			}
-		}
-	}
-}
-
-########################################
-# PATH 2: BODHISATTVA (SLOTS 2, 3, 4, 5)
-########################################
-myo_bodhi_slot2 = {
-	slot = 2
-	generic = no
-	ai = yes
-	potential = {
-		tag = MYO
-		has_country_flag = myo_path_bodhisattva
-	}
-	has_country_shield = yes
-
-	MYO_bodhi_echoes_of_sutra = {
-		icon = mission_myo_bodhi_echoes
-		position = 8
-		required_missions = { MYO_bodhi_open_gates }
-		trigger = {
-			religious_unity = 1.0
-			calc_true_if = {
-				all_owned_province = {
-					OR = {
-						has_building = temple
-						has_building = cathedral
-					}
-				}
-				amount = 5
-			}
-			OR = {
-				calc_true_if = {
-					all_ally = {
-						has_opinion = { who = ROOT value = 150 }
-					}
-					amount = 2
-				}
-				diplomatic_reputation = 3
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.44 }
-		}
-	}
-}
-
-myo_bodhi_slot3 = {
-	slot = 3
-	generic = no
-	ai = yes
-	potential = {
-		tag = MYO
-		has_country_flag = myo_path_bodhisattva
-	}
-	has_country_shield = yes
-
-	MYO_bodhi_open_gates = {
-		icon = mission_myo_bodhi_gates
-		position = 7
-		required_missions = { MYO_dharma_verdict }
-		trigger = {
-			OR = {
-				AND = {
-					alliance_with = HMC
-					HMC = {
-						has_opinion = { who = ROOT value = 150 }
-						trust = { who = ROOT value = 60 }
-					}
-				}
-				HMC = { is_subject_of = ROOT }
-				NOT = { exists = HMC }
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.40 }
-		}
-	}
-
-	MYO_bodhi_debate_mausoleum = {
-		icon = mission_myo_bodhi_debate
-		position = 8
-		required_missions = { MYO_bodhi_open_gates }
-		trigger = {
-			OR = {
-				AND = {
-					exists = SNK
-					SNK = {
-						has_opinion = { who = ROOT value = 125 }
-					}
-					diplomatic_reputation = 2
-				}
-				SNK = { is_subject_of = ROOT }
-				NOT = { exists = SNK }
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.41 }
-		}
-	}
-
-	MYO_bodhi_temple_schools = {
-		icon = mission_scholar_officials
-		position = 9
-		required_missions = { MYO_bodhi_debate_mausoleum }
-		trigger = {
-			treasury = 1000
-			adm_power = 150
-			dip_power = 150
-			calc_true_if = {
-				all_owned_province = {
-					OR = {
-						has_building = workshop
-						has_building = counting_house
-						has_building = marketplace
-						has_building = trade_depot
-						has_building = stock_exchange
-					}
-				}
-				amount = 5
-			}
-		}
-		effect = {
-			add_treasury = -1000
-			add_adm_power = -150
-			add_dip_power = -150
-			if = {
-				limit = { owns = 4987 }
-				4987 = { add_building = university }
-			}
-			if = {
-				limit = { owns = 4978 }
-				4978 = { add_building = university }
-			}
-			random_owned_province = {
-				limit = { NOT = { has_building = university } }
-				add_building = university
-			}
-			random_owned_province = {
-				limit = { NOT = { has_building = university } }
-				add_building = university
-			}
-			add_country_modifier = {
-				name = myo_temple_schools_mod
-				duration = -1
-			}
-		}
-	}
-
-	MYO_bodhi_sanctuary_for_all = {
-		icon = mission_myo_bodhi_sanctuary
-		position = 10
-		required_missions = { MYO_bodhi_temple_schools }
-		provinces_to_highlight = {
-			OR = {
-				province_id = 4987
-				province_id = 4978
-			}
-		}
-		trigger = {
-			4987 = { development = 30 }
-			4978 = { development = 30 }
-			capital_scope = { is_prosperous = yes }
-		}
-		effect = {
-			add_government_power = {
-				mechanic_type = th_myo_merit_mechanic
-				power_type = th_myo_merit_power
-				value = 15
-			}
-			add_country_modifier = {
-				name = myo_sanctuary_for_all_mod
-				duration = -1
-			}
-		}
-	}
-
-	MYO_bodhi_pure_land = {
-		icon = mission_myo_bodhi_pure_land
-		position = 11
-		required_missions = { MYO_bodhi_sanctuary_for_all MYO_bodhi_pacify_forest }
-		trigger = {
-			total_development = 600
-			has_government_power = {
-				mechanic_type = th_myo_merit_mechanic
-				power_type = th_myo_merit_power
-				value = 45
-			}
-			NOT = {
-				any_owned_province = {
-					devastation = 1
-				}
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.42 }
-		}
-	}
-
-	MYO_bodhi_under_bodhi_tree = {
-		icon = mission_myo_bodhi_tree
-		position = 12
-		required_missions = { MYO_bodhi_pure_land MYO_bodhi_deer_park }
-		provinces_to_highlight = {
-			province_id = 2095
-		}
-		trigger = {
-			num_of_trade_companies = 5
-			OR = {
-				owns_core_province = 2095
-				524 = { # Doab trade node
-					trade_share = {
-						country = ROOT
-						share = 60
-					}
-				}
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.43 }
-		}
-	}
-}
-
-myo_bodhi_slot4 = {
-	slot = 4
-	generic = no
-	ai = yes
-	potential = {
-		tag = MYO
-		has_country_flag = myo_path_bodhisattva
-	}
-	has_country_shield = yes
-
-	MYO_bodhi_tame_garden = {
-		icon = mission_touhou_sun_garden
-		position = 9
-		required_missions = { MYO_bodhi_debate_mausoleum }
-		trigger = {
-			OR = {
-				NOT = { exists = SFF }
-				SFF = { is_subject_of = ROOT }
-			}
-		}
-		effect = {
-			add_country_modifier = {
-				name = myo_tame_garden_mod
-				duration = -1
-			}
-			if = {
-				limit = { exists = FOM }
-				FOM = {
-					every_owned_province = {
-						limit = {
-							NOT = { is_core = ROOT }
-							NOT = { is_permanent_claim = ROOT }
-						}
-						add_permanent_claim = ROOT
-					}
-				}
-			}
-		}
-	}
-
-	MYO_bodhi_pacify_forest = {
-		icon = mission_touhou_forest_of_magic
-		position = 10
-		required_missions = { MYO_bodhi_tame_garden }
-		trigger = {
-			OR = {
-				NOT = { exists = FOM }
-				FOM = { is_subject_of = ROOT }
-			}
-		}
-		effect = {
-			custom_tooltip = myo_remove_annexers_legacy_tt
-			hidden_effect = {
-				if = {
-					limit = { has_country_modifier = annexers_legacy }
-					remove_country_modifier = annexers_legacy
-				}
-			}
-			add_country_modifier = {
-				name = myo_pacify_forest_mod
-				duration = -1
-			}
-		}
-	}
-}
-
-myo_bodhi_slot5 = {
-	slot = 5
-	generic = no
-	ai = yes
-	potential = {
-		tag = MYO
-		has_country_flag = myo_path_bodhisattva
-	}
-	has_country_shield = yes
-
-	MYO_bodhi_deer_park = {
-		icon = mission_buddhist_monk_praying
-		position = 11
-		required_missions = { MYO_into_the_buddhist_lands }
-		trigger = {
-			num_of_trade_companies = 3
-		}
-		effect = {
-			add_country_modifier = {
-				name = myo_deer_park_mod
-				duration = -1
-			}
-			custom_tooltip = myo_deer_park_tc_convert_tt
-			hidden_effect = {
-				every_owned_province = {
-					limit = {
-						is_owned_by_trade_company = yes
-					}
-					change_religion = ROOT
-					add_base_production = 1
-				}
-			}
-		}
-	}
-}
-
-########################################
-# PATH 3: MIDDLE WAY (SLOTS 2, 3, 4)
-########################################
-myo_middle_slot2 = {
-	slot = 2
-	generic = no
-	ai = yes
-	potential = {
-		OR = {
-			tag = MYO
-			tag = ROH
-		}
-		has_country_flag = myo_path_middle_way
-	}
-	has_country_shield = yes
-
-	MYO_middle_ten_desires_one_dharma = {
-		icon = mission_myo_middle_ten_desires
-		position = 9
-		required_missions = { MYO_middle_neither_shore }
-		trigger = {
-			harmony = 80
-			stability = 2
-			OR = {
-				alliance_with = SNK
-				SNK = { is_subject_of = ROOT }
-				NOT = { exists = SNK }
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.52 }
-		}
-	}
-
-	MYO_middle_crown_of_two_paths = {
-		icon = mission_myo_middle_crown
-		position = 10
-		required_missions = { MYO_middle_ten_desires_one_dharma }
-		trigger = {
-			prestige = 50
-			diplomatic_reputation = 3
-			OR = {
-				SNK = {
-					is_subject = no
-					has_opinion = { who = ROOT value = 190 }
-					trust = { who = ROOT value = 80 }
-				}
-				SNK = { is_subject_of = ROOT }
-				NOT = { exists = SNK }
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.53 }
-		}
-	}
-}
-
-myo_middle_slot3 = {
-	slot = 3
-	generic = no
-	ai = yes
-	potential = {
-		OR = {
-			tag = MYO
-			tag = ROH
-		}
-		has_country_flag = myo_path_middle_way
-	}
-	has_country_shield = yes
-
-	MYO_middle_prove_the_dharma = {
-		icon = mission_myo_middle_prove
-		position = 7
-		required_missions = { MYO_dharma_verdict }
-		trigger = {
-			OR = {
-				NOT = { exists = SNK }
-				has_won_war_against = { who = SNK }
-				AND = {
-					prestige = 50
-					total_development = SNK
-				}
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.50 }
-		}
-	}
-
-	MYO_middle_neither_shore = {
-		icon = mission_myo_middle_neither
-		position = 8
-		required_missions = { MYO_middle_prove_the_dharma }
-		trigger = {
-			OR = {
-				AND = {
-					alliance_with = SNK
-					SNK = {
-						has_opinion = { who = ROOT value = 150 }
-					}
-				}
-				SNK = { is_subject_of = ROOT }
-				NOT = { exists = SNK }
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.51 }
-		}
-	}
-
-	MYO_middle_twin_sages_concord = {
-		icon = mission_myo_middle_concord
-		position = 12
-		required_missions = { MYO_middle_crown_of_two_paths MYO_middle_wings_of_mountain }
-		trigger = {
-			is_at_war = no
-			stability = 2
-			NOT = { has_disaster = th_myo_ideological_clash }
-			OR = {
-				has_country_flag = myo_senkai_community_accord
-				AND = {
-					has_country_flag = myo_resolved_ideological_clash
-					SNK = {
-						is_subject_of = ROOT
-						NOT = { liberty_desire = 25 }
-					}
-				}
-				AND = {
-					has_country_flag = myo_snk_union_formed
-					NOT = { exists = SNK }
-				}
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.54 }
-		}
-	}
-
-	MYO_middle_myourens_wish = {
-		icon = mission_myo_middle_wish
-		position = 13
-		required_missions = { MYO_middle_twin_sages_concord }
-		trigger = {
-			has_government_power = {
-				mechanic_type = th_myo_enlightenment_mechanic
-				power_type = th_myo_enlightenment_power
-				value = 30
-			}
-			num_of_harmonized = 3
-			OR = {
-				total_development = 1000
-				AND = {
-					is_great_power = yes
-					NOT = { great_power_rank = 4 }
-				}
-			}
-			check_variable = {
-				which = myo_meditation_cycles
-				value = 3
-			}
-			gensokyo_superregion = {
-				type = all
-				country_or_non_sovereign_subject_holds = ROOT
-			}
-		}
-		effect = {
-			country_event = { id = flavor_myo.55 }
-		}
-	}
-
-	MYO_middle_one_lotus = {
-		icon = mission_myo_middle_one_lotus
-		position = 14
-		required_missions = { MYO_middle_myourens_wish MYO_into_the_buddhist_lands }
-		trigger = {
-			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
-				value = 40
+				value = 10
 				OR = {
-					region = japan_region
+					region = korea_region
 					superregion = china_superregion
 				}
 			}
 		}
 		effect = {
-			country_event = { id = flavor_myo.56 }
+			add_country_modifier = {
+				name = myo_midnight_mainland_mod
+				duration = -1
+			}
 		}
 	}
 }
 
-myo_middle_slot4 = {
-	slot = 4
+########################################
+# PART 2B: PATH 2 — WAY OF HARMONY -> REALM OF HARMONY (30 MISSIONS, ROWS 6-13)
+########################################
+
+MYO_harm_slot_1 = {
+	slot = 1
 	generic = no
 	ai = yes
+	has_country_shield = yes
 	potential = {
 		OR = {
 			tag = MYO
 			tag = ROH
 		}
-		has_country_flag = myo_path_middle_way
+		has_country_flag = myo_path_harmony
+		NOT = { map_setup = map_setup_random }
 	}
-	has_country_shield = yes
 
-	MYO_middle_hermits_burden = {
-		icon = mission_touhou_warrior_reimu
+	MYO_harm_open_temple_gates = {
+		icon = mission_myo_bodhi_gates
+		required_missions = { }
+		position = 6
+		trigger = {
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 70
+			}
+			has_government_power = {
+				mechanic_type = th_myo_enlightenment_mechanic
+				power_type = th_myo_enlightenment_power
+				value = 20
+			}
+		}
+		effect = {
+			custom_tooltip = myo_unlock_preach_lotus_sutra_tt
+			unlock_estate_privilege = {
+				estate_privilege = th_myo_open_sanctuary
+			}
+			hidden_effect = {
+				set_country_flag = myo_unlocked_preach_lotus_sutra
+				set_country_flag = myo_unlocked_open_sanctuary_priv
+			}
+		}
+	}
+
+	MYO_harm_echoes_at_dawn = {
+		icon = mission_myo_bodhi_echoes
+		required_missions = { MYO_harm_open_temple_gates }
+		position = 7
+		provinces_to_highlight = {
+			province_id = 4987
+		}
+		trigger = {
+			num_of_owned_provinces_with = {
+				value = 6
+				OR = {
+					has_building = temple
+					has_building = cathedral
+				}
+			}
+			4987 = {
+				owned_by = ROOT
+				OR = {
+					AND = {
+						has_dlc = "Leviathan"
+						has_great_project = { type = th_monument_myouren_temple tier = 2 }
+					}
+					development = 30
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_echoing_sutras_tt
+			custom_tooltip = myo_unlock_kyouko_advisor_tt
+			hidden_effect = {
+				set_country_flag = myo_echoing_sutras
+				set_country_flag = myo_unlocked_kyouko_advisor
+				every_owned_province = {
+					limit = {
+						OR = {
+							has_building = temple
+							has_building = cathedral
+						}
+					}
+					add_province_modifier = {
+						name = myo_echoing_sutra_prov
+						duration = -1
+					}
+				}
+			}
+			define_advisor = {
+				type = th_advisor_kyouko
+				name = "Kyouko Kasodani"
+				skill = 3
+				discount = yes
+				female = yes
+				culture = Youkai
+				religion = ROOT
+			}
+		}
+	}
+
+	MYO_harm_terakoya_benches = {
+		icon = mission_book_of_royal_degrees
+		required_missions = { MYO_harm_echoes_at_dawn }
+		position = 8
+		provinces_to_highlight = {
+			province_id = 4987
+		}
+		trigger = {
+			num_of_owned_provinces_with = {
+				value = 4
+				OR = {
+					has_building = courthouse
+					has_building = town_hall
+					has_building = workshop
+					has_building = counting_house
+				}
+			}
+			4987 = {
+				owned_by = ROOT
+				development = 32
+			}
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_terakoya_sangha_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_harm_peaceful_disciples = {
+		icon = mission_alliances
+		required_missions = { MYO_harm_terakoya_benches }
 		position = 9
-		required_missions = { MYO_middle_neither_shore }
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5129
+				province_id = 5360
+				province_id = 4987
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					NOT = { exists = KOG }
+					owns = 5129
+				}
+				KOG = {
+					is_subject_of = ROOT
+					has_opinion = { who = ROOT value = 190 }
+				}
+			}
+			OR = {
+				AND = {
+					NOT = { exists = NUE }
+					owns = 5360
+				}
+				NUE = {
+					is_subject_of = ROOT
+					has_opinion = { who = ROOT value = 190 }
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = { KOG = { is_subject_of = ROOT } }
+				inherit = KOG
+			}
+			if = {
+				limit = { NUE = { is_subject_of = ROOT } }
+				inherit = NUE
+			}
+			add_dip_power = 100
+			add_accepted_culture_or_dip_power = { culture = Senkaian dip_reward = yes }
+			custom_tooltip = SEPERATOR_TOOLTIP
+			if = {
+				limit = {
+					has_dlc = "Leviathan"
+					4987 = {
+						owned_by = ROOT
+						NOT = { has_great_project = { type = th_monument_myouren_temple tier = 3 } }
+					}
+				}
+				4987 = {
+					add_great_project_tier = {
+						type = th_monument_myouren_temple
+						tier = 1
+					}
+				}
+			}
+			else = {
+				add_treasury = 500
+			}
+		}
+	}
+
+	MYO_harm_pure_land_prosperity = {
+		icon = mission_myo_bodhi_pure_land
+		required_missions = { MYO_harm_peaceful_disciples }
+		position = 10
+		trigger = {
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 90
+			}
+			OR = {
+				num_of_owned_provinces_with = {
+					value = 8
+					is_prosperous = yes
+				}
+				development_in_provinces = {
+					value = 160
+					superregion = gensokyo_superregion
+					NOT = { devastation = 1 }
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_upgrade_enlight_btn1_tt
+			hidden_effect = {
+				set_country_flag = myo_upgraded_enlight_btn1
+			}
+			custom_tooltip = myo_pure_land_prod_upgrade_tt
+			hidden_effect = {
+				for = {
+					amount = 6
+					effect = "
+						random_owned_province = {
+							limit = {
+								is_core = ROOT
+								NOT = { has_building = counting_house }
+								NOT = { has_province_flag = myo_pure_land_prod_tick }
+							}
+							set_province_flag = myo_pure_land_prod_tick
+							add_or_upgrade_production_building = yes
+						}
+					"
+				}
+				every_owned_province = {
+					clr_province_flag = myo_pure_land_prod_tick
+				}
+			}
+			add_country_modifier = {
+				name = myo_pure_land_gardens_mod
+				duration = -1
+			}
+		}
+	}
+}
+
+MYO_harm_slot_2 = {
+	slot = 2
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_harmony
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_harm_end_the_grudge = {
+		icon = mission_myo_middle_prove
+		required_missions = { MYO_unseal_the_saint }
+		position = 6
+		provinces_to_highlight = {
+			owned_by = SNK
+		}
+		trigger = {
+			is_at_war = no
+			OR = {
+				NOT = { exists = SNK }
+				SNK = { is_subject_of = ROOT }
+				AND = {
+					NOT = { is_rival = SNK }
+					OR = {
+						NOT = { SNK = { is_rival = ROOT } }
+						SNK = { has_opinion = { who = ROOT value = 50 } }
+					}
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = { has_dlc = "Mandate of Heaven" }
+				add_harmony = 15
+			}
+			add_country_modifier = {
+				name = myo_senkai_dialogue_mod
+				duration = 5475
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.50
+				effect = "custom_tooltip = MYO_harm_end_the_grudge_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_alliance_with_prince = {
+		icon = mission_myo_bodhi_debate
+		required_missions = { MYO_harm_end_the_grudge }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5025
+				owned_by = SNK
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					exists = SNK
+					alliance_with = SNK
+					SNK = { has_opinion = { who = ROOT value = 150 } }
+				}
+				SNK = { is_subject_of = ROOT }
+				owns = 5025
+			}
+		}
+		effect = {
+			custom_tooltip = myo_unlock_enlight_btn2_and_futo_tt
+			hidden_effect = {
+				set_country_flag = myo_unlocked_enlight_btn2
+				set_country_flag = myo_unlocked_futo_advisor
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.51
+				effect = "
+					define_advisor = {
+						type = th_advisor_futo
+						name = \"Mononobe no Futo\"
+						skill = 3
+						discount = yes
+						female = yes
+						culture = Senkaian
+						religion = ROOT
+					}
+				"
+			}
+		}
+	}
+
+	MYO_harm_pact_of_two_courts = {
+		icon = mission_myo_middle_crown
+		required_missions = { MYO_harm_alliance_with_prince }
+		position = 8
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5025
+				owned_by = SNK
+			}
+		}
+		trigger = {
+			is_at_war = no
+			prestige = 40
+			OR = {
+				AND = {
+					exists = SNK
+					SNK = {
+						is_subject = no
+						alliance_with = ROOT
+						has_opinion = { who = ROOT value = 185 }
+						trust = { who = ROOT value = 75 }
+					}
+				}
+				SNK = { is_subject_of = ROOT }
+				owns = 5025
+			}
+		}
+		effect = {
+			country_event_with_effect_insight = {
+				id = flavor_myo.53
+				effect = "custom_tooltip = MYO_harm_pact_of_two_courts_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_weather_the_clash = {
+		icon = mission_myo_middle_neither
+		required_missions = { MYO_harm_pact_of_two_courts }
+		position = 9
+		trigger = {
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 85
+			}
+			OR = {
+				has_country_flag = myo_resolved_ideological_clash
+				AND = {
+					NOT = { exists = SNK }
+					owns = 5025
+					stability = 2
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_upgrade_enlight_btn2_tt
+			unlock_estate_privilege = {
+				estate_privilege = th_myo_balance_of_scales
+			}
+			hidden_effect = {
+				set_country_flag = myo_upgraded_enlight_btn2
+				set_country_flag = myo_unlocked_balance_scales_priv
+				set_country_flag = myo_resolved_ideological_clash
+			}
+			if = {
+				limit = {
+					has_dlc = "Mandate of Heaven"
+					NOT = { has_harmonized_with = th_taoist }
+				}
+				add_harmonized_religion = th_taoist
+			}
+		}
+	}
+
+	MYO_harm_two_shrines_one_roof = {
+		icon = mission_touhou_shrines
+		required_missions = { MYO_harm_weather_the_clash }
+		position = 10
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4955
+				province_id = 4998
+			}
+		}
 		trigger = {
 			OR = {
 				NOT = { exists = HKR }
+				HKR = { has_opinion = { who = ROOT value = 125 } }
 				HKR = { is_subject_of = ROOT }
-			}
-		}
-		effect = {
-			if = {
-				limit = { exists = SNK }
-				SNK = { add_trust = { who = ROOT value = 50 mutual = yes } }
-			}
-			add_country_modifier = {
-				name = myo_hermits_burden_mod
-				duration = -1
-			}
-			if = {
-				limit = { exists = HMC }
-				HMC = {
-					every_owned_province = {
-						limit = {
-							NOT = { is_core = ROOT }
-							NOT = { is_permanent_claim = ROOT }
-						}
-						add_permanent_claim = ROOT
-					}
+				4955 = { country_or_non_sovereign_subject_holds = ROOT }
+				AND = {
+					has_dlc = "Mandate of Heaven"
+					has_harmonized_with = th_hakureishinto
 				}
 			}
-			if = {
-				limit = { exists = MRY }
-				MRY = {
-					every_owned_province = {
-						limit = {
-							NOT = { is_core = ROOT }
-							NOT = { is_permanent_claim = ROOT }
-						}
-						add_permanent_claim = ROOT
-					}
+			OR = {
+				NOT = { exists = MRY }
+				MRY = { has_opinion = { who = ROOT value = 125 } }
+				MRY = { is_subject_of = ROOT }
+				4998 = { country_or_non_sovereign_subject_holds = ROOT }
+				AND = {
+					has_dlc = "Mandate of Heaven"
+					has_harmonized_with = th_moriyashinto
 				}
 			}
 		}
-	}
-
-	MYO_middle_harmonize_unruly = {
-		icon = mission_touhou_moriya_temple
-		position = 10
-		required_missions = { MYO_middle_hermits_burden }
-		trigger = {
-			OR = { NOT = { exists = HMC } HMC = { is_subject_of = ROOT } }
-			OR = { NOT = { exists = MRY } MRY = { is_subject_of = ROOT } }
-		}
 		effect = {
-			custom_tooltip = myo_upgrade_meditation_tt
-			set_country_flag = myo_upgraded_meditation
 			add_country_modifier = {
-				name = myo_harmonize_unruly_mod
+				name = myo_peace_four_faiths_mod
 				duration = -1
 			}
 		}
 	}
 
-	MYO_middle_wings_of_mountain = {
-		icon = mission_touhou_tengu_warriors
+	MYO_harm_harmony_of_ten_desires = {
+		icon = mission_myo_middle_ten_desires
+		required_missions = { MYO_harm_pure_land_prosperity MYO_harm_two_shrines_one_roof }
 		position = 11
-		required_missions = { MYO_middle_harmonize_unruly }
 		trigger = {
 			OR = {
-				NOT = { exists = TGU }
-				TGU = { is_subject_of = ROOT }
+				NOT = { has_dlc = "Mandate of Heaven" }
+				num_of_harmonized = 2
+			}
+			OR = {
+				advisor = th_advisor_futo
+				has_adm_advisor_3 = yes
+			}
+		}
+		effect = {
+			custom_tooltip = myo_ten_desires_harmonize_tt
+			hidden_effect = {
+				set_country_flag = myo_ten_desires_harmonize
+			}
+			add_country_modifier = {
+				name = myo_wisdom_ten_desires_mod
+				duration = -1
+			}
+		}
+	}
+}
+
+MYO_harm_slot_3 = {
+	slot = 3
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_harmony
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_harm_lanterns_for_village = {
+		icon = mission_touhou_human_capital
+		required_missions = { MYO_unseal_the_saint }
+		position = 6
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4978
+				province_id = 4979
+				area = Sunny_plains
+				area = Forest_of_magic
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					exists = HMC
+					HMC = {
+						is_at_war = no
+						OR = {
+							AND = {
+								alliance_with = ROOT
+								has_opinion = { who = ROOT value = 150 }
+							}
+							AND = {
+								has_country_flag = myo_lotus_sutra_partner
+								has_opinion = { who = ROOT value = 125 }
+							}
+							is_subject_of = ROOT
+						}
+					}
+				}
+				4978 = { country_or_non_sovereign_subject_holds = ROOT }
+			}
+		}
+		effect = {
+			give_claims = { area = Rika_state }
+			give_claims = { area = Sunny_plains }
+			give_claims = { area = Perfect_cut_coast }
+			give_claims = { area = Forest_of_magic }
+			give_claims = { area = Forest_edge_state }
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.54
+				effect = "custom_tooltip = MYO_harm_lanterns_for_village_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_tame_northern_terrors = {
+		icon = mission_touhou_yuuka_garden
+		required_missions = { MYO_harm_lanterns_for_village }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4978
+				area = Sunny_plains
+				area = Perfect_cut_coast
+				owned_by = SFF
+			}
+		}
+		trigger = {
+			OR = {
+				HMC = {
+					is_subject_of = ROOT
+					religion = th_buddhist
+				}
+				4978 = {
+					owned_by = ROOT
+					religion = th_buddhist
+				}
+			}
+			OR = {
+				NOT = { exists = SFF }
+				SFF = { is_subject_of = ROOT }
+				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+					value = 2
+					OR = {
+						area = Sunny_plains
+						area = Perfect_cut_coast
+					}
+				}
+				AND = {
+					army_strength = { who = SFF value = 1.5 }
+					any_owned_province = {
+						area = Northern_myouren_state
+						fort_level = 1
+					}
+				}
 			}
 		}
 		effect = {
 			add_country_modifier = {
-				name = myo_wings_of_mountain_mod
+				name = myo_northern_lantern_watch_mod
 				duration = -1
+			}
+			custom_tooltip = myo_northern_watch_mp_tt
+			hidden_effect = {
+				every_province = {
+					limit = {
+						OR = {
+							area = Human_state
+							area = Myouren_state
+						}
+						country_or_non_sovereign_subject_holds = ROOT
+					}
+					add_base_manpower = 2
+				}
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.55
+				effect = "custom_tooltip = MYO_harm_tame_northern_terrors_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_calm_southern_woods = {
+		icon = mission_touhou_forest_of_magic
+		required_missions = { MYO_harm_tame_northern_terrors }
+		position = 8
+		provinces_to_highlight = {
+			OR = {
+				area = Forest_of_magic
+				area = Forest_edge_state
+				owned_by = FOM
+			}
+		}
+		trigger = {
+			OR = {
+				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+					value = 3
+					OR = {
+						area = Forest_of_magic
+						area = Forest_edge_state
+					}
+				}
+				AND = {
+					exists = FOM
+					alliance_with = FOM
+					FOM = {
+						has_opinion = { who = ROOT value = 150 }
+						has_country_flag = myo_lotus_sutra_partner
+					}
+				}
+				FOM = { is_subject_of = ROOT }
+			}
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_forest_magicians_concord_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.56
+				effect = "custom_tooltip = MYO_harm_calm_southern_woods_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_concord_of_twin_sages = {
+		icon = mission_myo_middle_concord
+		required_missions = { MYO_harm_pact_of_two_courts MYO_harm_calm_southern_woods }
+		position = 9
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4987
+				province_id = 5025
+				province_id = 4978
+			}
+		}
+		trigger = {
+			is_at_war = no
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 85
+			}
+			OR = {
+				has_country_flag = myo_resolved_ideological_clash
+				NOT = { exists = SNK }
+			}
+			OR = {
+				SNK = {
+					is_subject_of = ROOT
+					NOT = { liberty_desire = 15 }
+				}
+				owns = 5025
+			}
+			OR = {
+				HMC = {
+					is_subject_of = ROOT
+					religion = th_buddhist
+					NOT = { liberty_desire = 25 }
+				}
+				4978 = {
+					owned_by = ROOT
+					religion = th_buddhist
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_form_roh_and_dual_rule_tt
+			hidden_effect = {
+				set_country_flag = myo_unlocked_enlight_btn3
+				set_country_flag = myo_harmony_upgraded
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.57
+				effect = "custom_tooltip = MYO_harm_concord_of_twin_sages_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_safe_roads_of_gensokyo = {
+		icon = mission_touhou_byakuren
+		required_missions = { MYO_harm_concord_of_twin_sages }
+		position = 10
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4978
+				province_id = 4987
+			}
+		}
+		trigger = {
+			tag = ROH
+			4978 = {
+				country_or_non_sovereign_subject_holds = ROOT
+				development = 32
+				religion = th_buddhist
+			}
+			4987 = {
+				owned_by = ROOT
+				development = 32
+				religion = th_buddhist
+			}
+		}
+		effect = {
+			4978 = {
+				if = {
+					limit = { NOT = { has_building = university } }
+					add_building = university
+				}
+			}
+			4987 = {
+				if = {
+					limit = { NOT = { has_building = university } }
+					add_building = university
+				}
+			}
+			add_country_modifier = {
+				name = myo_safe_roads_goods_mod
+				duration = -1
+			}
+			if = {
+				limit = { HMC = { is_subject_of = ROOT } }
+				custom_tooltip = SEPERATOR_TOOLTIP
+				country_event_with_option_insight = {
+					id = flavor_myo.69
+					option_1 = "inherit = HMC"
+					option_2 = "custom_tooltip = MYO_hmc_sanctuary_protectorate_tt"
+				}
+			}
+		}
+	}
+
+	MYO_harm_court_of_two_temples = {
+		icon = mission_touhou_kokoro
+		required_missions = { MYO_harm_safe_roads_of_gensokyo }
+		position = 11
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4987
+				province_id = 5025
+			}
+		}
+		trigger = {
+			tag = ROH
+			4987 = {
+				owned_by = ROOT
+				OR = {
+					AND = {
+						has_dlc = "Leviathan"
+						has_great_project = { type = th_monument_myouren_temple tier = 2 }
+					}
+					development = 35
+				}
+			}
+			5025 = {
+				owned_by = ROOT
+				OR = {
+					AND = {
+						has_dlc = "Leviathan"
+						has_great_project = { type = th_monument_divine_spirit_mausoleum tier = 2 }
+					}
+					development = 35
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					has_dlc = "Leviathan"
+					5025 = {
+						owned_by = ROOT
+						NOT = { has_great_project = { type = th_monument_divine_spirit_mausoleum tier = 3 } }
+					}
+				}
+				5025 = {
+					add_great_project_tier = {
+						type = th_monument_divine_spirit_mausoleum
+						tier = 1
+					}
+				}
+			}
+			else = {
+				add_treasury = 500
+			}
+			add_country_modifier = {
+				name = myo_twin_sanctuaries_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_harm_myourens_wish = {
+		icon = mission_myo_middle_wish
+		required_missions = {
+			MYO_harm_harmony_of_ten_desires
+			MYO_harm_court_of_two_temples
+			MYO_harm_celestial_sangha
+		}
+		position = 12
+		trigger = {
+			tag = ROH
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 95
+			}
+			num_of_owned_provinces_with = {
+				value = 8
+				has_building = university
+			}
+		}
+		effect = {
+			custom_tooltip = myo_ascend_dual_sages_tt
+			hidden_effect = {
+				set_country_flag = roh_sages_ascended
+				set_country_flag = myo_upgraded_enlight_btn3
+				if = {
+					limit = { has_country_flag = roh_miko_ruling }
+					add_country_modifier = { name = myo_reign_byakuren_resting duration = -1 }
+				}
+				else = {
+					add_country_modifier = { name = myo_reign_miko_resting duration = -1 }
+				}
+			}
+			change_adm = 1
+			change_dip = 1
+			change_mil = 1
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.58
+				effect = "custom_tooltip = MYO_harm_myourens_wish_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_one_lotus_under_heaven = {
+		icon = mission_myo_middle_one_lotus
+		required_missions = { MYO_harm_myourens_wish }
+		position = 13
+		trigger = {
+			tag = ROH
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				AND = {
+					harmony = 100
+					num_of_harmonized = 4
+				}
+			}
+			mission_completed = MYO_harm_celestial_sangha
+		}
+		effect = {
+			add_permanent_power_projection = {
+				type = 25_permanent_power_projection
+				amount = 25
+			}
+			add_country_modifier = {
+				name = myo_one_lotus_heaven_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.59
+				effect = "custom_tooltip = MYO_harm_one_lotus_under_heaven_ev_tt"
+			}
+		}
+	}
+}
+
+MYO_harm_slot_4 = {
+	slot = 4
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_harmony
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_harm_tanuki_from_sado = {
+		icon = mission_myo_guest_from_sado
+		required_missions = { MYO_unseal_the_saint }
+		position = 6
+		provinces_to_highlight = {
+			OR = {
+				province_id = 5183
+				province_id = 5360
+			}
+		}
+		trigger = {
+			OR = {
+				NOT = { exists = NUE }
+				NUE = { is_subject_of = ROOT NOT = { liberty_desire = 25 } }
+			}
+			OR = {
+				5183 = { country_or_non_sovereign_subject_holds = ROOT }
+				AND = {
+					exists = OKR
+					OR = {
+						alliance_with = OKR
+						OKR = { has_opinion = { who = ROOT value = 100 } }
+					}
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = myo_unlock_mamizou_and_portal_charter_tt
+			hidden_effect = {
+				set_country_flag = myo_unlocked_mamizou_advisor
+				set_country_flag = myo_unlocked_portal_charter
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.64
+				effect = "
+					define_advisor = {
+						type = th_advisor_mamizou
+						name = \"Mamizou Futatsuiwa\"
+						skill = 3
+						discount = yes
+						female = yes
+						culture = Youkai
+						religion = ROOT
+					}
+				"
+			}
+		}
+	}
+
+	MYO_harm_harbor_of_compassion = {
+		icon = mission_myo_murasa_harbour
+		required_missions = { MYO_harm_tanuki_from_sado }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				area = Old_hakurei_shrine_state
+				area = Eastern_old_hakurei_shrine_state
+			}
+			has_port = yes
+			NOT = { owned_by = ROOT }
+		}
+		trigger = {
+			any_owned_province = {
+				has_port = yes
+				OR = {
+					area = Old_hakurei_shrine_state
+					area = Eastern_old_hakurei_shrine_state
+				}
+			}
+			OR = {
+				num_of_light_ship = 5
+				num_of_transport = 5
+				navy_size = 10
+			}
+		}
+		effect = {
+			give_claims = { area = hokuriku_area }
+			give_claims = { area = kinai_area }
+			random_owned_province = {
+				limit = {
+					has_port = yes
+					OR = {
+						area = Old_hakurei_shrine_state
+						area = Eastern_old_hakurei_shrine_state
+					}
+				}
+				add_building = grand_shipyard
+			}
+			japan_region = { discover_country = ROOT }
+			china_superregion = { discover_country = ROOT }
+			indo_china_region = { discover_country = ROOT }
+			burma_region = { discover_country = ROOT }
+			bengal_region = { discover_country = ROOT }
+		}
+	}
+
+	MYO_harm_temples_of_yamato = {
+		icon = mission_myo_mamizou_road
+		required_missions = { MYO_harm_harbor_of_compassion }
+		position = 8
+		provinces_to_highlight = {
+			OR = {
+				province_id = 1832
+				province_id = 1020
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					1832 = { country_or_non_sovereign_subject_holds = ROOT }
+					1020 = { country_or_non_sovereign_subject_holds = ROOT }
+				}
+				AND = {
+					1832 = {
+						owner = {
+							has_opinion = { who = ROOT value = 125 }
+							has_country_flag = myo_lotus_sutra_partner
+						}
+					}
+					1020 = {
+						owner = {
+							has_opinion = { who = ROOT value = 125 }
+							has_country_flag = myo_lotus_sutra_partner
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					1832 = { country_or_non_sovereign_subject_holds = ROOT }
+				}
+				give_claims = { region = japan_region }
+			}
+			else = {
+				1020 = {
+					owner = {
+						add_trust = { who = ROOT value = 25 }
+					}
+				}
+			}
+			add_country_modifier = {
+				name = myo_yamato_sanctuary_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.65
+				effect = "custom_tooltip = MYO_harm_temples_of_yamato_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_lanterns_across_japan = {
+		icon = mission_restore_pagodas
+		required_missions = { MYO_harm_temples_of_yamato }
+		position = 9
+		provinces_to_highlight = {
+			region = japan_region
+		}
+		trigger = {
+			OR = {
+				calc_true_if = {
+					amount = 3
+					all_country = {
+						capital_scope = { region = japan_region }
+						has_country_flag = myo_lotus_sutra_partner
+					}
+				}
+				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+					value = 10
+					region = japan_region
+				}
+				AND = {
+					has_dlc = "Mandate of Heaven"
+					has_harmonized_with = shinto
+				}
+			}
+		}
+		effect = {
+			give_claims = { area = south_jiangsu_area }
+			give_claims = { area = north_henan_area }
+			give_claims = { area = shaanxi_area }
+			if = {
+				limit = {
+					has_dlc = "Mandate of Heaven"
+					NOT = { has_harmonized_with = shinto }
+				}
+				add_harmonized_religion = shinto
+			}
+			else = {
+				add_dip_power = 100
+			}
+			add_country_modifier = {
+				name = myo_home_islands_sangha_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_harm_changan_white_horse = {
+		icon = mission_open_up_china
+		required_missions = { MYO_harm_lanterns_across_japan }
+		position = 10
+		provinces_to_highlight = {
+			OR = {
+				province_id = 1836
+				province_id = 700
+			}
+		}
+		trigger = {
+			OR = {
+				1836 = {
+					owner = {
+						has_opinion = { who = ROOT value = 125 }
+						has_country_flag = myo_lotus_sutra_partner
+					}
+				}
+				700 = {
+					owner = {
+						has_opinion = { who = ROOT value = 125 }
+						has_country_flag = myo_lotus_sutra_partner
+					}
+				}
+				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
+					value = 5
+					superregion = china_superregion
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					has_dlc = "Mandate of Heaven"
+					NOT = { has_harmonized_with = confucianism }
+				}
+				add_harmonized_religion = confucianism
+			}
+			else = {
+				add_adm_power = 100
+				add_dip_power = 100
+				add_mil_power = 100
+			}
+			add_country_modifier = {
+				name = myo_white_horse_sutra_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.66
+				effect = "custom_tooltip = MYO_harm_changan_white_horse_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_celestial_sangha = {
+		icon = mission_touhou_senkai
+		required_missions = { MYO_harm_changan_white_horse MYO_harm_under_the_bodhi_tree }
+		position = 11
+		trigger = {
+			tag = ROH
+			mission_completed = MYO_harm_changan_white_horse
+			mission_completed = MYO_harm_under_the_bodhi_tree
+		}
+		effect = {
+			add_country_modifier = {
+				name = myo_celestial_sangha_mod
+				duration = -1
+			}
+		}
+	}
+}
+
+MYO_harm_slot_5 = {
+	slot = 5
+	generic = no
+	ai = yes
+	has_country_shield = yes
+	potential = {
+		OR = {
+			tag = MYO
+			tag = ROH
+		}
+		has_country_flag = myo_path_harmony
+		NOT = { map_setup = map_setup_random }
+	}
+
+	MYO_harm_pilgrims_compass = {
+		icon = mission_myo_whispers_from_sado
+		required_missions = { }
+		position = 6
+		trigger = {
+			dip_power = 75
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				harmony = 75
+			}
+		}
+		effect = {
+			add_dip_power = -75
+			custom_tooltip = myo_unlock_pilgrimage_charter_tt
+			hidden_effect = {
+				set_country_flag = myo_unlocked_pilgrimage_charter
+			}
+			4399 = {
+				discover_country = ROOT
+				if = {
+					limit = { NOT = { is_core = ROOT } NOT = { is_permanent_claim = ROOT } }
+					add_permanent_claim = ROOT
+				}
+			}
+			add_country_modifier = {
+				name = myo_westward_compass_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_harm_pagodas_of_golden_lands = {
+		icon = mission_mnd_dai_temples
+		required_missions = { MYO_harm_pilgrims_compass }
+		position = 7
+		provinces_to_highlight = {
+			OR = {
+				province_id = 4399
+				province_id = 2399
+				province_id = 609
+				region = burma_region
+				region = indo_china_region
+			}
+		}
+		trigger = {
+			OR = {
+				any_country = {
+					capital_scope = {
+						OR = {
+							region = burma_region
+							region = indo_china_region
+						}
+					}
+					OR = {
+						has_opinion = { who = ROOT value = 125 }
+						has_country_flag = myo_lotus_sutra_partner
+					}
+				}
+				any_owned_province = {
+					OR = {
+						region = burma_region
+						region = indo_china_region
+					}
+				}
+			}
+		}
+		effect = {
+			tibet_region = { discover_country = ROOT }
+			give_claims = { area = tsang_area }
+			add_country_modifier = {
+				name = myo_palm_leaf_canon_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_harm_snow_lions_of_lhasa = {
+		icon = mission_buddhist_monk_praying
+		required_missions = { MYO_harm_pagodas_of_golden_lands }
+		position = 8
+		provinces_to_highlight = {
+			province_id = 677
+		}
+		trigger = {
+			OR = {
+				677 = { country_or_non_sovereign_subject_holds = ROOT }
+				677 = {
+					owner = {
+						has_opinion = { who = ROOT value = 125 }
+					}
+				}
+			}
+		}
+		effect = {
+			hindusthan_region = { discover_country = ROOT }
+			bengal_region = { discover_country = ROOT }
+			give_claims = { area = nepal_area }
+			give_claims = { area = purvanchal_area }
+			add_country_modifier = {
+				name = myo_jokhang_kinship_mod
+				duration = -1
+			}
+		}
+	}
+
+	MYO_harm_deer_park_and_lumbini = {
+		icon = mission_protect_lankan_buddhism
+		required_missions = { MYO_harm_snow_lions_of_lhasa }
+		position = 9
+		provinces_to_highlight = {
+			OR = {
+				province_id = 557
+				province_id = 2095
+			}
+		}
+		trigger = {
+			OR = {
+				AND = {
+					557 = { country_or_non_sovereign_subject_holds = ROOT }
+					2095 = { country_or_non_sovereign_subject_holds = ROOT }
+				}
+				AND = {
+					treasury = 150
+					557 = { owner = { has_opinion = { who = ROOT value = 125 } } }
+					2095 = { owner = { has_opinion = { who = ROOT value = 125 } } }
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					NOT = { 557 = { country_or_non_sovereign_subject_holds = ROOT } }
+				}
+				add_treasury = -150
+			}
+			give_claims = { area = bihar_area }
+			add_adm_power = 100
+			add_dip_power = 100
+			add_mil_power = 100
+			add_country_modifier = {
+				name = myo_sarnath_lumbini_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.67
+				effect = "custom_tooltip = MYO_harm_deer_park_and_lumbini_ev_tt"
+			}
+		}
+	}
+
+	MYO_harm_under_the_bodhi_tree = {
+		icon = mission_myo_bodhi_tree
+		required_missions = { MYO_harm_deer_park_and_lumbini }
+		position = 10
+		provinces_to_highlight = {
+			province_id = 558
+		}
+		trigger = {
+			OR = {
+				owns_core_province = 558
+				558 = {
+					owner = {
+						has_opinion = { who = ROOT value = 150 }
+						OR = {
+							alliance_with = ROOT
+							guaranteed_by = ROOT
+							is_subject_of = ROOT
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			4987 = {
+				add_base_tax = 3
+				add_base_production = 3
+				add_base_manpower = 3
+			}
+			add_country_modifier = {
+				name = myo_bodh_gaya_awakening_mod
+				duration = -1
+			}
+			custom_tooltip = SEPERATOR_TOOLTIP
+			country_event_with_effect_insight = {
+				id = flavor_myo.68
+				effect = "custom_tooltip = MYO_harm_under_the_bodhi_tree_ev_tt"
 			}
 		}
 	}

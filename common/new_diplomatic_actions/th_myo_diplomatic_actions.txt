@@ -1,0 +1,246 @@
+# Myouren Temple (MYO) & Realm of Harmony (ROH) Diplomatic Actions
+
+########################################
+# PATH 1 (WRATH): SEND NIGHT PARADE OMEN
+########################################
+myo_send_night_parade_omen = {
+	category = th_diplo_action
+	require_acceptance = no
+
+	is_visible = {
+		has_country_flag = myo_unlocked_night_parade_omen
+		NOT = { is_subject_of = FROM }
+	}
+
+	is_allowed = {
+		dip_power = 25
+		NOT = { alliance_with = FROM }
+		if = {
+			limit = { has_country_flag = myo_upgraded_night_parade_omen }
+			custom_trigger_tooltip = {
+				tooltip = myo_night_parade_omen_cd_short_tt
+				FROM = {
+					OR = {
+						NOT = { has_country_flag = myo_recent_night_omen }
+						had_country_flag = { flag = myo_recent_night_omen days = 912 }
+					}
+				}
+			}
+		}
+		else = {
+			custom_trigger_tooltip = {
+				tooltip = myo_night_parade_omen_cd_tt
+				FROM = {
+					OR = {
+						NOT = { has_country_flag = myo_recent_night_omen }
+						had_country_flag = { flag = myo_recent_night_omen days = 1825 }
+					}
+				}
+			}
+		}
+	}
+
+	on_accept = {
+		add_dip_power = -25
+		th_myo_add_dread_effect = { amount = 12 }
+		th_myo_add_arcane_charge = { amount = 5 }
+		if = {
+			limit = { FROM = { tag = HMC } }
+			set_country_flag = myo_omened_hmc
+		}
+		if = {
+			limit = { has_country_flag = myo_upgraded_night_parade_omen }
+			add_spy_network_in = {
+				who = FROM
+				value = 15
+			}
+			FROM = {
+				add_country_modifier = {
+					name = myo_night_parade_omen_upgraded_debuff
+					duration = 1825
+				}
+				add_opinion = {
+					who = ROOT
+					modifier = myo_sent_night_parade_omen_op
+				}
+				hidden_effect = {
+					clr_country_flag = myo_recent_night_omen
+					set_country_flag = myo_recent_night_omen
+				}
+			}
+		}
+		else = {
+			FROM = {
+				add_country_modifier = {
+					name = myo_night_parade_omen_debuff
+					duration = 1825
+				}
+				add_opinion = {
+					who = ROOT
+					modifier = myo_sent_night_parade_omen_op
+				}
+				hidden_effect = {
+					clr_country_flag = myo_recent_night_omen
+					set_country_flag = myo_recent_night_omen
+				}
+			}
+		}
+	}
+
+	ai_will_do = {
+		always = no
+	}
+}
+
+########################################
+# PATH 2 (HARMONY / BYAKUREN): PREACH THE LOTUS SUTRA
+########################################
+myo_preach_lotus_sutra = {
+	category = th_diplo_action
+	require_acceptance = no
+
+	is_visible = {
+		has_country_flag = myo_unlocked_preach_lotus_sutra
+		OR = {
+			NOT = { tag = ROH }
+			NOT = { has_country_flag = roh_miko_ruling }
+		}
+	}
+
+	is_allowed = {
+		dip_power = 25
+		NOT = { war_with = FROM }
+		NOT = { is_rival = FROM }
+		custom_trigger_tooltip = {
+			tooltip = myo_lotus_sutra_cd_tt
+			FROM = {
+				OR = {
+					NOT = { has_country_flag = myo_recent_lotus_sutra }
+					had_country_flag = { flag = myo_recent_lotus_sutra days = 1825 }
+				}
+			}
+		}
+	}
+
+	on_accept = {
+		add_dip_power = -25
+		th_myo_add_enlightenment_effect = { amount = 10 }
+		if = {
+			limit = { has_dlc = "Mandate of Heaven" }
+			add_harmony = 5
+		}
+		FROM = {
+			set_country_flag = myo_lotus_sutra_partner
+			add_opinion = {
+				who = ROOT
+				modifier = myo_preached_lotus_sutra_op
+			}
+			add_trust = {
+				who = ROOT
+				value = 10
+			}
+			hidden_effect = {
+				clr_country_flag = myo_recent_lotus_sutra
+				set_country_flag = myo_recent_lotus_sutra
+			}
+		}
+		if = {
+			limit = { FROM = { tag = HMC } }
+			set_country_flag = myo_preached_to_hmc
+		}
+		# Empowered during Byakuren's ROH term: spreads Buddhist Sanctuary fellowship
+		if = {
+			limit = {
+				tag = ROH
+				has_country_flag = roh_byakuren_ruling
+			}
+			FROM = {
+				capital_scope = {
+					add_province_modifier = {
+						name = myo_buddhist_sanctuary_fellowship
+						duration = 3650
+					}
+				}
+			}
+		}
+	}
+
+	ai_will_do = {
+		always = no
+	}
+}
+
+########################################
+# PATH 2 (ROH / MIKO): IMPERIAL DECREE OF TEN DESIRES
+########################################
+roh_imperial_decree_ten_desires = {
+	category = th_diplo_action
+	require_acceptance = no
+
+	is_visible = {
+		tag = ROH
+		has_country_flag = roh_miko_ruling
+	}
+
+	is_allowed = {
+		dip_power = 25
+		NOT = { war_with = FROM }
+		custom_trigger_tooltip = {
+			tooltip = roh_ten_desires_decree_cd_tt
+			FROM = {
+				OR = {
+					NOT = { has_country_flag = roh_recent_ten_desires_decree }
+					had_country_flag = { flag = roh_recent_ten_desires_decree days = 1825 }
+				}
+			}
+		}
+	}
+
+	on_accept = {
+		add_dip_power = -25
+		th_myo_add_enlightenment_effect = { amount = 10 }
+		if = {
+			limit = { FROM = { is_subject_of = ROOT } }
+			FROM = {
+				add_liberty_desire = -25
+				add_trust = {
+					who = ROOT
+					value = 10
+				}
+				add_country_modifier = {
+					name = roh_subject_ten_desires_blessing
+					duration = 3650
+				}
+				hidden_effect = {
+					clr_country_flag = roh_recent_ten_desires_decree
+					set_country_flag = roh_recent_ten_desires_decree
+				}
+			}
+		}
+		else = {
+			FROM = {
+				set_country_flag = myo_lotus_sutra_partner
+				add_opinion = {
+					who = ROOT
+					modifier = roh_ten_desires_decree_op
+				}
+				add_trust = {
+					who = ROOT
+					value = 10
+				}
+				add_country_modifier = {
+					name = roh_harmonic_trade_sphere_mod
+					duration = 3650
+				}
+				hidden_effect = {
+					clr_country_flag = roh_recent_ten_desires_decree
+					set_country_flag = roh_recent_ten_desires_decree
+				}
+			}
+		}
+	}
+
+	ai_will_do = {
+		always = no
+	}
+}

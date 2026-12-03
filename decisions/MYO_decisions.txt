@@ -1,34 +1,24 @@
 country_decisions = {
 	########################################
-	# PALANQUIN SHIP: ANCHOR / AIRBORNE
+	# PALANQUIN SHIP: STATIONARY / OFFENSIVE AIRBORNE (10-YEAR SWITCH CD)
 	########################################
 	myo_anchor_palanquin = {
 		major = yes
 		potential = {
 			has_country_flag = myo_palanquin_unlocked
-			NOT = {
-				any_owned_province = {
-					has_province_modifier = myo_anchored_palanquin
-				}
-			}
+			NOT = { has_country_flag = myo_palanquin_is_stationary }
 		}
 		allow = {
 			custom_trigger_tooltip = {
 				tooltip = myo_palanquin_cooldown_tt
 				OR = {
 					NOT = { has_country_flag = myo_palanquin_moved }
-					had_country_flag = { flag = myo_palanquin_moved days = 1825 }
+					had_country_flag = { flag = myo_palanquin_moved days = 3650 }
 				}
 			}
 		}
 		effect = {
-			remove_country_modifier = myo_airborne_palanquin
-			capital_scope = {
-				add_province_modifier = {
-					name = myo_anchored_palanquin
-					duration = -1
-				}
-			}
+			th_myo_apply_stationary_palanquin = yes
 			hidden_effect = {
 				clr_country_flag = myo_palanquin_moved
 				set_country_flag = myo_palanquin_moved
@@ -47,26 +37,19 @@ country_decisions = {
 		major = yes
 		potential = {
 			has_country_flag = myo_palanquin_unlocked
-			NOT = { has_country_modifier = myo_airborne_palanquin }
+			NOT = { has_country_flag = myo_palanquin_is_airborne }
 		}
 		allow = {
 			custom_trigger_tooltip = {
 				tooltip = myo_palanquin_cooldown_tt
 				OR = {
 					NOT = { has_country_flag = myo_palanquin_moved }
-					had_country_flag = { flag = myo_palanquin_moved days = 1825 }
+					had_country_flag = { flag = myo_palanquin_moved days = 3650 }
 				}
 			}
 		}
 		effect = {
-			every_owned_province = {
-				limit = { has_province_modifier = myo_anchored_palanquin }
-				remove_province_modifier = myo_anchored_palanquin
-			}
-			add_country_modifier = {
-				name = myo_airborne_palanquin
-				duration = -1
-			}
+			th_myo_apply_airborne_palanquin = yes
 			hidden_effect = {
 				clr_country_flag = myo_palanquin_moved
 				set_country_flag = myo_palanquin_moved
@@ -82,7 +65,156 @@ country_decisions = {
 	}
 
 	########################################
-	# ASURA PATH: CALL YUUKA KAZAMI (+7.5% DISC)
+	# ACT I: PEACEFUL MAUSOLEUM CONTAINMENT (UNLOCKED AT 1,1)
+	########################################
+	myo_mausoleum_containment = {
+		potential = {
+			has_country_flag = myo_unlocked_mausoleum_containment
+			NOT = { has_country_flag = myo_mausoleum_containment_signed }
+			exists = SNK
+			NOT = { owns = 5014 }
+		}
+		allow = {
+			is_at_war = no
+			treasury = 50
+			dip_power = 25
+			5006 = {
+				owned_by = ROOT
+				OR = {
+					has_building = fort_15th
+					has_building = fort_16th
+					has_building = fort_17th
+					has_building = fort_18th
+					has_building = ramparts
+					development = 15
+				}
+			}
+		}
+		effect = {
+			add_treasury = -50
+			add_dip_power = -25
+			set_country_flag = myo_mausoleum_containment_signed
+			SNK = {
+				add_opinion = {
+					who = ROOT
+					modifier = myo_mausoleum_accord_op
+				}
+			}
+			5006 = {
+				add_province_modifier = {
+					name = myo_cemetery_sutra_wards
+					duration = 3650
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	########################################
+	# PATH 2: CHARTER A PORTAL PORT FROM OKR (UNLOCKED AT 4,6)
+	########################################
+	myo_charter_portal_port = {
+		major = yes
+		potential = {
+			has_country_flag = myo_unlocked_portal_charter
+			NOT = { has_country_flag = myo_chartered_portal_port }
+			NOT = {
+				any_owned_province = {
+					has_port = yes
+					OR = {
+						area = Old_hakurei_shrine_state
+						area = Eastern_old_hakurei_shrine_state
+					}
+				}
+			}
+			exists = OKR
+			OKR = {
+				any_owned_province = {
+					has_port = yes
+					OR = {
+						area = Old_hakurei_shrine_state
+						area = Eastern_old_hakurei_shrine_state
+					}
+					is_capital = no
+				}
+			}
+		}
+		allow = {
+			is_at_war = no
+			treasury = 150
+			dip_power = 50
+			OKR = {
+				is_at_war = no
+				has_opinion = { who = ROOT value = 125 }
+			}
+		}
+		effect = {
+			add_treasury = -150
+			add_dip_power = -50
+			set_country_flag = myo_chartered_portal_port
+			OKR = {
+				add_treasury = 150
+				random_owned_province = {
+					limit = {
+						has_port = yes
+						is_capital = no
+						OR = {
+							area = Old_hakurei_shrine_state
+							area = Eastern_old_hakurei_shrine_state
+						}
+					}
+					cede_province = ROOT
+					add_core = ROOT
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+
+	########################################
+	# PATH 2: WESTWARD PILGRIMAGE CHARTER (UNLOCKED AT 5,6)
+	########################################
+	myo_westward_pilgrimage_charter = {
+		major = yes
+		potential = {
+			has_country_flag = myo_unlocked_pilgrimage_charter
+			NOT = { has_country_flag = myo_pilgrimage_routes_charted }
+		}
+		allow = {
+			treasury = 100
+			dip_power = 50
+		}
+		effect = {
+			add_treasury = -100
+			add_dip_power = -50
+			set_country_flag = myo_pilgrimage_routes_charted
+			burma_region = { discover_country = ROOT }
+			indo_china_region = { discover_country = ROOT }
+			tibet_region = { discover_country = ROOT }
+			hindusthan_region = { discover_country = ROOT }
+			bengal_region = { discover_country = ROOT }
+			if = {
+				limit = { NOT = { has_discovered = 4399 } }
+				4399 = { discover_country = ROOT }
+			}
+			4399 = {
+				if = {
+					limit = { NOT = { is_core = ROOT } NOT = { is_permanent_claim = ROOT } }
+					add_permanent_claim = ROOT
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+
+	########################################
+	# UNIQUE ADVISOR RECRUITMENT DECISIONS (STRICTLY 1 MODIFIER EACH)
 	########################################
 	myo_call_yuuka_asura = {
 		color = { 180 40 60 }
@@ -112,10 +244,6 @@ country_decisions = {
 		}
 	}
 
-
-	########################################
-	# BODHISATTVA PATH: CALL KYOUKO KASODANI
-	########################################
 	myo_call_kyouko = {
 		color = { 90 180 140 }
 		potential = {
@@ -144,9 +272,6 @@ country_decisions = {
 		}
 	}
 
-	########################################
-	# MIDDLE WAY PATH: CALL MONONOBE NO FUTO
-	########################################
 	myo_call_futo = {
 		color = { 170 140 210 }
 		potential = {
@@ -175,96 +300,31 @@ country_decisions = {
 		}
 	}
 
-	########################################
-	# MAKAI SUTRA SPELLS (10-YEAR COOLDOWN)
-	########################################
-	myo_cast_superhuman_byakuren = {
+	myo_call_mamizou = {
+		color = { 190 140 80 }
 		potential = {
-			has_country_flag = myo_unlocked_sutra_spells
-		}
-		allow = {
-			mil_power = 50
-			NOT = { has_country_modifier = myo_spell_superhuman_mod }
-			NOT = { has_country_modifier = myo_spell_flying_sutra_mod }
-		}
-		effect = {
-			add_mil_power = -50
-			add_country_modifier = {
-				name = myo_spell_superhuman_mod
-				duration = 3650
-			}
-		}
-		ai_will_do = {
-			factor = 10
-			modifier = {
-				factor = 5
-				is_at_war = yes
-			}
-		}
-	}
-
-	myo_cast_flying_sutra = {
-		potential = {
-			has_country_flag = myo_unlocked_sutra_spells
-		}
-		allow = {
-			adm_power = 50
-			NOT = { has_country_modifier = myo_spell_superhuman_mod }
-			NOT = { has_country_modifier = myo_spell_flying_sutra_mod }
-		}
-		effect = {
-			add_adm_power = -50
-			add_country_modifier = {
-				name = myo_spell_flying_sutra_mod
-				duration = 3650
-			}
-		}
-		ai_will_do = {
-			factor = 10
-		}
-	}
-
-	########################################
-	# PATH 3: DHARMA FOCUS SWITCHER (10 YEARS)
-	########################################
-	myo_resume_senkai_talks = {
-		potential = { has_country_flag = myo_senkai_talks_deferred }
-		allow = {
-			OR = {
-				NOT = { exists = SNK }
-				SNK = { is_subject = no }
-				SNK = { is_subject_of = ROOT }
-			}
-		}
-		effect = {
-			clr_country_flag = myo_senkai_talks_deferred
-			country_event = { id = flavor_myo.53 }
-		}
-		ai_will_do = { factor = 1 }
-	}
-
-	myo_switch_dharma_focus = {
-		potential = {
-			has_country_flag = myo_unlocked_dharma_focus
+			has_country_flag = myo_unlocked_mamizou_advisor
 		}
 		allow = {
 			custom_trigger_tooltip = {
-				tooltip = myo_dharma_focus_cooldown_tt
-				OR = {
-					NOT = { has_country_flag = myo_dharma_focus_switched }
-					had_country_flag = { flag = myo_dharma_focus_switched days = 3650 }
-				}
+				tooltip = myo_mamizou_not_hired_tt
+				NOT = { advisor = th_advisor_mamizou }
+				NOT = { has_advisor_type_in_pool = th_advisor_mamizou }
 			}
 		}
 		effect = {
-			country_event = { id = flavor_myo.57 }
-			hidden_effect = {
-				clr_country_flag = myo_dharma_focus_switched
-				set_country_flag = myo_dharma_focus_switched
+			define_advisor = {
+				type = th_advisor_mamizou
+				name = "Mamizou Futatsuiwa"
+				skill = 3
+				discount = yes
+				female = yes
+				culture = Youkai
+				religion = ROOT
 			}
 		}
 		ai_will_do = {
-			factor = 10
+			factor = 100
 		}
 	}
 }
