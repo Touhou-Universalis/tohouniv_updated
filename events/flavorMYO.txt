@@ -5,8 +5,28 @@
 namespace = flavor_myo
 
 ########################################
-# STARTUP & PART 1: SHARED REGENCY & RESCUE (flavor_myo.1 - 11, 20)
+# STARTUP & PART 1: SHARED REGENCY & RESCUE (flavor_myo.1 - 12, 20)
 ########################################
+
+# flavor_myo.12: Day-1 Opening Lore — A Millennium Without Our Founder
+country_event = {
+	id = flavor_myo.12
+	title = flavor_myo.12.t
+	desc = flavor_myo.12.d
+	picture = BYAKUREN_eventPicture
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = myo_had_intro_event
+		}
+	}
+
+	option = {
+		name = flavor_myo.12.a
+		custom_tooltip = myo_intro_goal_tt
+	}
+}
 
 # flavor_myo.1: Startup — Nazrin, Loyal Retainer
 country_event = {
@@ -27,8 +47,11 @@ country_event = {
 
 	option = {
 		name = flavor_myo.1.a
+		hidden_effect = {
+			set_country_flag = myo_unlocked_nazrin_advisor
+		}
 		define_advisor = {
-			type = treasurer
+			type = th_advisor_nazrin
 			name = "Nazrin"
 			skill = 2
 			discount = yes
@@ -85,8 +108,23 @@ country_event = {
 
 	option = {
 		name = flavor_myo.3.a
-		former_hell_region = {
-			discover_country = ROOT
+		hidden_effect = {
+			set_country_flag = myo_unlocked_nazrin_advisor
+		}
+		if = {
+			limit = {
+				NOT = { advisor = th_advisor_nazrin }
+				NOT = { has_advisor_type_in_pool = th_advisor_nazrin }
+			}
+			define_advisor = {
+				type = th_advisor_nazrin
+				name = "Nazrin"
+				skill = 2
+				discount = yes
+				female = yes
+				culture = Youkai
+				religion = ROOT
+			}
 		}
 		add_country_modifier = {
 			name = myo_dowsing_deep_roads_mod
@@ -219,6 +257,10 @@ country_event = {
 			female = yes
 		}
 		add_prestige = 15
+		custom_tooltip = myo_unlock_nue_ridge_tt
+		hidden_effect = {
+			set_country_flag = myo_met_nue_underground
+		}
 	}
 }
 
@@ -373,7 +415,7 @@ country_event = {
 		}
 		th_myo_apply_stationary_palanquin = yes
 		add_prestige = 25
-		country_event = { id = flavor_myo.20 days = 1 }
+		country_event = { id = flavor_myo.20 days = 120 }
 	}
 }
 
@@ -850,16 +892,36 @@ country_event = {
 		if = {
 			limit = { exists = SNK }
 			remove_historical_rival = SNK
+			if = {
+				limit = { is_rival = SNK }
+				force_remove_rival = SNK
+			}
 			SNK = {
 				remove_historical_rival = ROOT
+				if = {
+					limit = { is_rival = ROOT }
+					force_remove_rival = ROOT
+				}
 				add_opinion = {
 					who = ROOT
 					modifier = myo_mausoleum_accord_op
+				}
+				if = {
+					limit = { ai = yes }
+					set_ai_attitude = {
+						attitude = attitude_friendly
+						who = ROOT
+					}
 				}
 			}
 			add_opinion = {
 				who = SNK
 				modifier = myo_mausoleum_accord_op
+			}
+			add_trust = {
+				who = SNK
+				value = 15
+				mutual = yes
 			}
 		}
 		if = {

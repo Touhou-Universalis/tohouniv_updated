@@ -83,7 +83,10 @@ MYO_shared_slot_1 = {
 						NOT = { exists = SNK }
 						truce_with = SNK
 						alliance_with = SNK
-						has_country_flag = myo_mausoleum_containment_signed
+						custom_trigger_tooltip = {
+							tooltip = myo_mausoleum_containment_signed_tt
+							has_country_flag = myo_mausoleum_containment_signed
+						}
 						has_spy_network_in = { who = SNK value = 40 }
 					}
 				}
@@ -144,7 +147,36 @@ MYO_shared_slot_1 = {
 			}
 			add_country_modifier = {
 				name = myo_dawn_sweeping_mod
-				duration = -1
+				duration = 5475
+			}
+		}
+	}
+
+	MYO_pagoda_of_bishamonten = {
+		icon = mission_myo_bishamontens_avatar
+		required_missions = { }
+		position = 5
+		provinces_to_highlight = {
+			province_id = 4987
+		}
+		trigger = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = myo_won_20_battles_tt
+					check_variable = { which = num_of_battles_won_var value = 20 }
+				}
+				army_professionalism = 0.40
+				army_tradition = 60
+			}
+			4987 = {
+				owned_by = ROOT
+				development = 30
+			}
+		}
+		effect = {
+			country_event_with_effect_insight = {
+				id = flavor_myo.6
+				effect = "custom_tooltip = MYO_pagoda_of_bishamonten_ev_tt"
 			}
 		}
 	}
@@ -191,39 +223,10 @@ MYO_shared_slot_2 = {
 		}
 	}
 
-	MYO_pagoda_of_bishamonten = {
-		icon = mission_myo_bishamontens_avatar
-		required_missions = { MYO_tiger_at_the_altar }
-		position = 2
-		provinces_to_highlight = {
-			province_id = 4987
-		}
-		trigger = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = myo_won_5_battles_tt
-					check_variable = { which = num_of_battles_won_var value = 5 }
-				}
-				army_professionalism = 0.10
-				army_tradition = 25
-			}
-			4987 = {
-				owned_by = ROOT
-				development = 28
-			}
-		}
-		effect = {
-			country_event_with_effect_insight = {
-				id = flavor_myo.6
-				effect = "custom_tooltip = MYO_pagoda_of_bishamonten_ev_tt"
-			}
-		}
-	}
-
 	MYO_congregation_of_outcasts = {
 		icon = mission_touhou_myouren_temple
-		required_missions = { MYO_pagoda_of_bishamonten }
-		position = 3
+		required_missions = { MYO_tiger_at_the_altar }
+		position = 2
 		provinces_to_highlight = {
 			OR = {
 				province_id = 5129
@@ -379,7 +382,7 @@ MYO_shared_slot_3 = {
 
 	MYO_refit_the_palanquin = {
 		icon = mission_myo_refit_palanquin
-		required_missions = { MYO_pagoda_of_bishamonten MYO_descent_to_former_hell MYO_tatara_ironworks }
+		required_missions = { MYO_descent_to_former_hell MYO_tatara_ironworks }
 		position = 3
 		provinces_to_highlight = {
 			OR = {
@@ -612,6 +615,10 @@ MYO_shared_slot_5 = {
 			province_id = 5360
 		}
 		trigger = {
+			custom_trigger_tooltip = {
+				tooltip = myo_met_nue_underground_tt
+				has_country_flag = myo_met_nue_underground
+			}
 			OR = {
 				AND = {
 					exists = NUE
@@ -626,7 +633,29 @@ MYO_shared_slot_5 = {
 		effect = {
 			add_dip_power = 50
 			add_prestige_or_monarch_power = { amount = 15 }
-			custom_tooltip = myo_nue_envoy_open_tt
+			if = {
+				limit = { exists = NUE }
+				NUE = {
+					add_opinion = {
+						who = ROOT
+						modifier = myo_nue_ridge_contact_op
+					}
+					if = {
+						limit = { is_rival = ROOT }
+						force_remove_rival = ROOT
+					}
+				}
+				add_trust = {
+					who = NUE
+					value = 15
+					mutual = yes
+				}
+			}
+			else = {
+				5360 = {
+					add_base_production = 2
+				}
+			}
 		}
 	}
 
@@ -638,7 +667,6 @@ MYO_shared_slot_5 = {
 			province_id = 5360
 		}
 		trigger = {
-			mission_completed = MYO_descent_to_former_hell
 			OR = {
 				AND = {
 					exists = NUE
@@ -687,12 +715,9 @@ MYO_shared_slot_5 = {
 			}
 		}
 		effect = {
-			makai_region = {
-				discover_country = ROOT
-			}
 			add_country_modifier = {
 				name = myo_dimensional_pacts_mod
-				duration = -1
+				duration = 5475
 			}
 		}
 	}
@@ -2099,10 +2124,17 @@ MYO_harm_slot_2 = {
 				SNK = { is_subject_of = ROOT }
 				AND = {
 					NOT = { is_rival = SNK }
-					OR = {
-						NOT = { SNK = { is_rival = ROOT } }
-						SNK = { has_opinion = { who = ROOT value = 50 } }
+					NOT = { SNK = { is_rival = ROOT } }
+				}
+				SNK = { has_opinion = { who = ROOT value = 0 } }
+				AND = {
+					SNK = {
+						has_opinion_modifier = {
+							who = ROOT
+							modifier = sent_gift
+						}
 					}
+					diplomatic_reputation = 2
 				}
 			}
 		}
@@ -2188,7 +2220,10 @@ MYO_harm_slot_2 = {
 				harmony = 85
 			}
 			OR = {
-				has_country_flag = myo_resolved_ideological_clash
+				custom_trigger_tooltip = {
+					tooltip = myo_resolved_ideological_clash_tt
+					has_country_flag = myo_resolved_ideological_clash
+				}
 				AND = {
 					NOT = { exists = SNK }
 					owns = 5025
@@ -2321,7 +2356,10 @@ MYO_harm_slot_3 = {
 								has_opinion = { who = ROOT value = 150 }
 							}
 							AND = {
-								has_country_flag = myo_lotus_sutra_partner
+								custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
+							has_country_flag = myo_lotus_sutra_partner
+						}
 								has_opinion = { who = ROOT value = 125 }
 							}
 							is_subject_of = ROOT
@@ -2414,7 +2452,10 @@ MYO_harm_slot_3 = {
 					alliance_with = FOM
 					FOM = {
 						has_opinion = { who = ROOT value = 150 }
-						has_country_flag = myo_lotus_sutra_partner
+						custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
+							has_country_flag = myo_lotus_sutra_partner
+						}
 					}
 				}
 				FOM = { is_subject_of = ROOT }
@@ -2446,7 +2487,10 @@ MYO_harm_slot_3 = {
 				harmony = 85
 			}
 			OR = {
-				has_country_flag = myo_resolved_ideological_clash
+				custom_trigger_tooltip = {
+					tooltip = myo_resolved_ideological_clash_tt
+					has_country_flag = myo_resolved_ideological_clash
+				}
 				NOT = { exists = SNK }
 			}
 			OR = {
@@ -2752,13 +2796,19 @@ MYO_harm_slot_4 = {
 					1832 = {
 						owner = {
 							has_opinion = { who = ROOT value = 125 }
+							custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
 							has_country_flag = myo_lotus_sutra_partner
+						}
 						}
 					}
 					1020 = {
 						owner = {
 							has_opinion = { who = ROOT value = 125 }
+							custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
 							has_country_flag = myo_lotus_sutra_partner
+						}
 						}
 					}
 				}
@@ -2785,7 +2835,10 @@ MYO_harm_slot_4 = {
 					amount = 3
 					all_country = {
 						capital_scope = { region = japan_region }
-						has_country_flag = myo_lotus_sutra_partner
+						custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
+							has_country_flag = myo_lotus_sutra_partner
+						}
 					}
 				}
 				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
@@ -2834,13 +2887,19 @@ MYO_harm_slot_4 = {
 				1836 = {
 					owner = {
 						has_opinion = { who = ROOT value = 125 }
-						has_country_flag = myo_lotus_sutra_partner
+						custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
+							has_country_flag = myo_lotus_sutra_partner
+						}
 					}
 				}
 				700 = {
 					owner = {
 						has_opinion = { who = ROOT value = 125 }
-						has_country_flag = myo_lotus_sutra_partner
+						custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
+							has_country_flag = myo_lotus_sutra_partner
+						}
 					}
 				}
 				num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
@@ -2894,14 +2953,15 @@ MYO_harm_slot_5 = {
 		required_missions = { }
 		position = 6
 		trigger = {
-			dip_power = 75
+			dip_power = 150
+			dip_tech = 6
 			OR = {
 				NOT = { has_dlc = "Mandate of Heaven" }
 				harmony = 75
 			}
 		}
 		effect = {
-			add_dip_power = -75
+			add_dip_power = -150
 			custom_tooltip = myo_unlock_pilgrimage_charter_tt
 			hidden_effect = {
 				set_country_flag = myo_unlocked_pilgrimage_charter
@@ -2944,7 +3004,10 @@ MYO_harm_slot_5 = {
 					}
 					OR = {
 						has_opinion = { who = ROOT value = 125 }
-						has_country_flag = myo_lotus_sutra_partner
+						custom_trigger_tooltip = {
+							tooltip = myo_lotus_sutra_partner_tt
+							has_country_flag = myo_lotus_sutra_partner
+						}
 					}
 				}
 				any_owned_province = {
