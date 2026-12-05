@@ -313,69 +313,133 @@ country_event = {
 	}
 }
 
-# flavor_myo.10: The Seal of Hokkai Cracks (3,4)
+# flavor_myo.10: Hokkai Rescue Stage 1 — Crossing into Makai (triggered by MYO_gates_of_hokkai)
 country_event = {
 	id = flavor_myo.10
 	title = flavor_myo.10.t
-	desc = flavor_myo.10.d
+	desc = {
+		trigger = {
+			OR = {
+				has_country_flag = myo_hokkai_diplo_route
+				AND = {
+					exists = MKI
+					NOT = { war_with = MKI }
+					MKI = { has_opinion = { who = ROOT value = 100 } }
+				}
+			}
+		}
+		desc = flavor_myo.10.d_diplo
+	}
+	desc = {
+		trigger = {
+			NOT = { has_country_flag = myo_hokkai_diplo_route }
+			OR = {
+				NOT = { exists = MKI }
+				war_with = MKI
+				NOT = { MKI = { has_opinion = { who = ROOT value = 100 } } }
+			}
+		}
+		desc = flavor_myo.10.d_force
+	}
 	picture = MAKAI_eventPicture
 	is_triggered_only = yes
 
-	option = {
-		name = flavor_myo.10.a
-		if = {
-			limit = { has_country_flag = myo_hokkai_diplo_route }
-			clr_country_flag = myo_hokkai_diplo_route
-			add_country_modifier = {
-				name = myo_hokkai_diplomatic_goodwill_mod
-				duration = 5475
-			}
-			if = {
-				limit = { exists = MKI }
-				MKI = {
-					add_opinion = {
-						who = ROOT
-						modifier = myo_hokkai_diplomatic_passage_op
-					}
-				}
-			}
+	immediate = {
+		hidden_effect = {
+			set_variable = { which = myo_mk_score value = 0 }
+			clr_country_flag = myo_mk_shinki_guide
+			clr_country_flag = myo_mk_sutra_hull
+			clr_country_flag = myo_mk_brute_crossing
+			clr_country_flag = myo_mk_yumeko_ally
+			clr_country_flag = myo_mk_yumeko_parley
+			clr_country_flag = myo_mk_yumeko_fought
+			clr_country_flag = myo_mk_picked_sutra
+			clr_country_flag = myo_mk_picked_cautious
+			clr_country_flag = myo_mk_picked_force
 		}
-		else = {
-			add_army_tradition_or_mil_power = { amount = 25 }
-		}
-		add_mil_power = 50
-		add_prestige = 15
-		ai_chance = { factor = 50 }
 	}
 
+	# Petition Shinki's court for a miasma-ward guide (requires good Makai relations)
+	option = {
+		name = flavor_myo.10.a
+		highlight = yes
+		trigger = {
+			exists = MKI
+			NOT = { war_with = MKI }
+			OR = {
+				has_country_flag = myo_hokkai_diplo_route
+				MKI = { has_opinion = { who = ROOT value = 100 } }
+			}
+		}
+		add_dip_power = -25
+		add_country_modifier = {
+			name = myo_hokkai_diplomatic_goodwill_mod
+			duration = 5475
+		}
+		MKI = {
+			add_opinion = {
+				who = ROOT
+				modifier = myo_hokkai_diplomatic_passage_op
+			}
+		}
+		custom_tooltip = myo_mk_s1_shinki_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 3 }
+			set_country_flag = myo_mk_shinki_guide
+			country_event = { id = flavor_myo.110 days = 85 }
+		}
+		ai_chance = { factor = 60 }
+	}
+
+	# Inscribe Bishamonten's sutra-wards along the Palanquin hull
 	option = {
 		name = flavor_myo.10.b
+		trigger = {
+			adm_power = 40
+			treasury = 50
+		}
+		add_adm_power = -40
+		add_treasury = -50
 		if = {
-			limit = { has_country_flag = myo_hokkai_diplo_route }
-			clr_country_flag = myo_hokkai_diplo_route
-			add_country_modifier = {
-				name = myo_hokkai_diplomatic_goodwill_mod
-				duration = 5475
-			}
-			if = {
-				limit = { exists = MKI }
-				MKI = {
-					add_opinion = {
-						who = ROOT
-						modifier = myo_hokkai_diplomatic_passage_op
-					}
+			limit = { has_dlc = "Mandate of Heaven" }
+			add_harmony = 5
+		}
+		custom_tooltip = myo_mk_s1_wards_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 2 }
+			set_country_flag = myo_mk_sutra_hull
+			country_event = { id = flavor_myo.110 days = 100 }
+		}
+		ai_chance = { factor = 35 }
+	}
+
+	# Drive straight through Makai's corrosive miasma by force (always available)
+	option = {
+		name = flavor_myo.10.c
+		add_manpower = -1.5
+		if = {
+			limit = { NOT = { has_country_flag = myo_hokkai_diplo_route } }
+			add_army_tradition_or_mil_power = { amount = 15 }
+		}
+		else = {
+			add_army_tradition = 5
+		}
+		if = {
+			limit = { exists = MKI }
+			MKI = {
+				add_opinion = {
+					who = ROOT
+					modifier = myo_hokkai_trespass_op
 				}
 			}
 		}
-		else = {
-			add_army_tradition_or_mil_power = { amount = 25 }
+		custom_tooltip = myo_mk_s1_force_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 1 }
+			set_country_flag = myo_mk_brute_crossing
+			country_event = { id = flavor_myo.110 days = 120 }
 		}
-		add_dip_power = 50
-		if = {
-			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = 10
-		}
-		ai_chance = { factor = 50 }
+		ai_chance = { factor = 15 }
 	}
 }
 
@@ -408,11 +472,21 @@ country_event = {
 			set_ruler_flag = touhou_original_ruler
 			set_country_flag = myo_palanquin_unlocked
 			set_country_flag = myo_hokkai_unsealing_done
+			clr_country_flag = myo_hokkai_diplo_route
+			clr_country_flag = myo_mk_shinki_guide
+			clr_country_flag = myo_mk_sutra_hull
+			clr_country_flag = myo_mk_brute_crossing
+			clr_country_flag = myo_mk_yumeko_ally
+			clr_country_flag = myo_mk_yumeko_parley
+			clr_country_flag = myo_mk_yumeko_fought
+			clr_country_flag = myo_mk_picked_sutra
+			clr_country_flag = myo_mk_picked_cautious
+			clr_country_flag = myo_mk_picked_force
 		}
 		th_myo_apply_stationary_palanquin = yes
 		if = {
 			limit = {
-				check_variable = { which = myo_mk_score value = 7 }
+				check_variable = { which = myo_mk_score value = 9 }
 			}
 			custom_tooltip = myo_mk_result_flawless_tt
 			add_prestige = 25
@@ -428,15 +502,19 @@ country_event = {
 		}
 		else_if = {
 			limit = {
-				check_variable = { which = myo_mk_score value = 4 }
+				check_variable = { which = myo_mk_score value = 5 }
 			}
 			custom_tooltip = myo_mk_result_solid_tt
-			add_prestige = 25
+			add_prestige = 20
 			add_power_projection = {
 				type = mission_rewards_power_projection
 				amount = 10
 			}
 			add_army_tradition = 5
+			if = {
+				limit = { has_dlc = "Mandate of Heaven" }
+				add_harmony = 5
+			}
 		}
 		else = {
 			custom_tooltip = myo_mk_result_hard_tt
@@ -771,121 +849,215 @@ country_event = {
 }
 
 ########################################
-# EXPEDITION 2: UNSEALING BYAKUREN IN HOKKAI (flavor_myo.110 - 112 -> 11)
+# EXPEDITION 2: RESCUING BYAKUREN IN HOKKAI (flavor_myo.10 -> 110 -> 111 -> 112; unlocks MYO_unseal_the_saint -> 11)
 ########################################
 
-# flavor_myo.110: Stage 1 — Into the Violet Frost of Hokkai
+# flavor_myo.110: Hokkai Rescue Stage 2 — The Maid of Pandaemonium (Yumeko intercepts the Palanquin Ship)
 country_event = {
 	id = flavor_myo.110
 	title = flavor_myo.110.t
-	desc = flavor_myo.110.d
-	picture = MAKAI_eventPicture
+	desc = {
+		trigger = {
+			OR = {
+				has_country_flag = myo_mk_shinki_guide
+				AND = {
+					exists = MKI
+					NOT = { war_with = MKI }
+					MKI = { has_opinion = { who = ROOT value = 125 } }
+				}
+			}
+		}
+		desc = flavor_myo.110.d_friendly
+	}
+	desc = {
+		trigger = {
+			NOT = { has_country_flag = myo_mk_shinki_guide }
+			OR = {
+				NOT = { exists = MKI }
+				war_with = MKI
+				NOT = { MKI = { has_opinion = { who = ROOT value = 125 } } }
+			}
+		}
+		desc = flavor_myo.110.d_hostile
+	}
+	picture = YUMEKO_eventPicture
 	is_triggered_only = yes
 
-	immediate = {
-		hidden_effect = {
-			set_variable = { which = myo_mk_score value = 0 }
-		}
-	}
-
-	# Sutra-warded hull crossing
+	# Accept Yumeko's escort and present temple offerings to Shinki (requires friendly Makai)
 	option = {
 		name = flavor_myo.110.a
+		highlight = yes
 		trigger = {
-			adm_power = 35
-			dip_power = 35
+			exists = MKI
+			NOT = { war_with = MKI }
+			OR = {
+				alliance_with = MKI
+				MKI = { has_opinion = { who = ROOT value = 125 } }
+			}
 		}
-		add_adm_power = -35
-		add_dip_power = -35
-		add_treasury = -50
-		custom_tooltip = myo_mk_frost_wards_tt
+		add_treasury = -35
+		add_prestige = 10
+		MKI = {
+			add_opinion = {
+				who = ROOT
+				modifier = myo_hokkai_diplomatic_passage_op
+			}
+		}
+		custom_tooltip = myo_mk_s2_yumeko_tt
 		hidden_effect = {
 			change_variable = { which = myo_mk_score value = 3 }
-			country_event = { id = flavor_myo.111 days = 30 }
-		}
-		ai_chance = { factor = 45 }
-	}
-
-	# Marine vanguard led by Unzan
-	option = {
-		name = flavor_myo.110.b
-		trigger = {
-			manpower = 1.5
-			mil_power = 35
-		}
-		add_manpower = -1.5
-		add_mil_power = -35
-		add_army_tradition = 5
-		custom_tooltip = myo_mk_frost_vanguard_tt
-		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 2 }
-			country_event = { id = flavor_myo.111 days = 55 }
-		}
-		ai_chance = { factor = 40 }
-	}
-
-	# Shelter behind crystal ridge and wait
-	option = {
-		name = flavor_myo.110.c
-		add_manpower = -0.5
-		add_prestige = -5
-		custom_tooltip = myo_mk_frost_wait_tt
-		hidden_effect = {
-			country_event = { id = flavor_myo.111 days = 110 }
-		}
-		ai_chance = { factor = 15 }
-	}
-}
-
-# flavor_myo.111: Stage 2 — The Three-Fold Seal of Hokkai (Logical Puzzle)
-country_event = {
-	id = flavor_myo.111
-	title = flavor_myo.111.t
-	desc = flavor_myo.111.d
-	picture = BYAKURENSCROLL_eventPicture
-	is_triggered_only = yes
-
-	# Wrong approach: brute demonic bombardment (reflects off human exorcism wards)
-	option = {
-		name = flavor_myo.111.a
-		custom_tooltip = myo_mk_seal_force_tt
-		hidden_effect = {
-			add_manpower = -1
-			add_prestige = -5
-			set_country_flag = myo_mk_picked_force
-			country_event = { id = flavor_myo.112 days = 115 }
-		}
-		ai_chance = { factor = 15 }
-	}
-
-	# Logical winner: harmonize Buddhist prayer-light with the Palanquin's flying sutra fragments
-	option = {
-		name = flavor_myo.111.b
-		custom_tooltip = myo_mk_seal_sutra_tt
-		hidden_effect = {
-			add_adm_power = -25
-			change_variable = { which = myo_mk_score value = 3 }
-			set_country_flag = myo_mk_picked_sutra
-			country_event = { id = flavor_myo.112 days = 30 }
+			set_country_flag = myo_mk_yumeko_ally
+			country_event = { id = flavor_myo.111 days = 85 }
 		}
 		ai_chance = { factor = 60 }
 	}
 
-	# Cautious approach: pry outer rune anchors one by one
+	# Parley with Yumeko as fellow loyal attendants
 	option = {
-		name = flavor_myo.111.c
-		custom_tooltip = myo_mk_seal_cautious_tt
-		hidden_effect = {
-			add_dip_power = -25
-			change_variable = { which = myo_mk_score value = 1 }
-			set_country_flag = myo_mk_picked_cautious
-			country_event = { id = flavor_myo.112 days = 75 }
+		name = flavor_myo.110.b
+		trigger = {
+			dip_power = 50
 		}
-		ai_chance = { factor = 25 }
+		add_dip_power = -50
+		if = {
+			limit = {
+				exists = MKI
+				NOT = { war_with = MKI }
+				MKI = { has_opinion = { who = ROOT value = 50 } }
+			}
+			add_prestige = 5
+		}
+		else = {
+			add_treasury = -30
+		}
+		custom_tooltip = myo_mk_s2_parley_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 2 }
+			set_country_flag = myo_mk_yumeko_parley
+			if = {
+				limit = {
+					exists = MKI
+					NOT = { war_with = MKI }
+					MKI = { has_opinion = { who = ROOT value = 50 } }
+				}
+				country_event = { id = flavor_myo.111 days = 95 }
+			}
+			else = {
+				country_event = { id = flavor_myo.111 days = 105 }
+			}
+		}
+		ai_chance = { factor = 35 }
+	}
+
+	# Duel Yumeko's patrol and force a path to Hokkai (always available)
+	option = {
+		name = flavor_myo.110.c
+		add_manpower = -2
+		add_army_tradition = 8
+		add_prestige = -5
+		if = {
+			limit = { exists = MKI }
+			MKI = {
+				add_opinion = {
+					who = ROOT
+					modifier = myo_hokkai_trespass_op
+				}
+			}
+		}
+		custom_tooltip = myo_mk_s2_duel_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 1 }
+			set_country_flag = myo_mk_yumeko_fought
+			country_event = { id = flavor_myo.111 days = 120 }
+		}
+		ai_chance = { factor = 15 }
 	}
 }
 
-# flavor_myo.112: Stage 3 — The Wardens of the Frozen Gate
+# flavor_myo.111: Hokkai Rescue Stage 3 — The Flying Vault & The Three-Fold Seal of Hokkai
+country_event = {
+	id = flavor_myo.111
+	title = flavor_myo.111.t
+	desc = {
+		trigger = {
+			OR = {
+				NUE = { is_subject_of = ROOT }
+				mission_completed = MYO_seeds_of_unknown_form
+			}
+		}
+		desc = flavor_myo.111.d_nue
+	}
+	desc = {
+		trigger = {
+			NOT = { NUE = { is_subject_of = ROOT } }
+			NOT = { mission_completed = MYO_seeds_of_unknown_form }
+		}
+		desc = flavor_myo.111.d_default
+	}
+	picture = BYAKURENSCROLL_eventPicture
+	is_triggered_only = yes
+
+	# Canon Touhou 12 solution: harmonize the Jeweled Pagoda, Flying Vault fragments, and Sutra of Deliverance
+	option = {
+		name = flavor_myo.111.a
+		add_adm_power = -30
+		if = {
+			limit = {
+				OR = {
+					NUE = { is_subject_of = ROOT }
+					mission_completed = MYO_seeds_of_unknown_form
+				}
+			}
+			add_prestige = 5
+		}
+		custom_tooltip = myo_mk_s3_sutra_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 3 }
+			set_country_flag = myo_mk_picked_sutra
+			if = {
+				limit = {
+					OR = {
+						NUE = { is_subject_of = ROOT }
+						mission_completed = MYO_seeds_of_unknown_form
+					}
+				}
+				country_event = { id = flavor_myo.112 days = 85 }
+			}
+			else = {
+				country_event = { id = flavor_myo.112 days = 95 }
+			}
+		}
+		ai_chance = { factor = 60 }
+	}
+
+	# Cautious approach: pry loose the outer rune-anchors one by one
+	option = {
+		name = flavor_myo.111.b
+		add_dip_power = -25
+		custom_tooltip = myo_mk_s3_cautious_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 1 }
+			set_country_flag = myo_mk_picked_cautious
+			country_event = { id = flavor_myo.112 days = 105 }
+		}
+		ai_chance = { factor = 25 }
+	}
+
+	# Wrong approach: bombard the seal with cannon fire and raw demonic power (reflects off human exorcism wards)
+	option = {
+		name = flavor_myo.111.c
+		add_manpower = -1.5
+		add_prestige = -5
+		custom_tooltip = myo_mk_s3_force_tt
+		hidden_effect = {
+			set_country_flag = myo_mk_picked_force
+			country_event = { id = flavor_myo.112 days = 125 }
+		}
+		ai_chance = { factor = 15 }
+	}
+}
+
+# flavor_myo.112: Hokkai Rescue Stage 4 — The Breaking of Hokkai (Shinki's Gaze & Freeing Byakuren)
 country_event = {
 	id = flavor_myo.112
 	title = flavor_myo.112.t
@@ -894,62 +1066,75 @@ country_event = {
 		desc = flavor_myo.112.d_sutra
 	}
 	desc = {
-		trigger = { has_country_flag = myo_mk_picked_force }
-		desc = flavor_myo.112.d_force
-	}
-	desc = {
 		trigger = { has_country_flag = myo_mk_picked_cautious }
 		desc = flavor_myo.112.d_cautious
 	}
-	picture = SHINKISM_eventPicture
+	desc = {
+		trigger = { has_country_flag = myo_mk_picked_force }
+		desc = flavor_myo.112.d_force
+	}
+	picture = SHINKI_eventPicture
 	is_triggered_only = yes
 
-	# Hold the deck while pulling Byakuren aboard
+	# Invoke Shinki's blessing and draw Byakuren out in harmony (requires friendly Makai)
 	option = {
 		name = flavor_myo.112.a
+		highlight = yes
 		trigger = {
-			manpower = 1
+			exists = MKI
+			NOT = { war_with = MKI }
+			OR = {
+				has_country_flag = myo_mk_yumeko_ally
+				MKI = { has_opinion = { who = ROOT value = 100 } }
+			}
 		}
-		add_manpower = -1
-		add_army_tradition = 10
-		custom_tooltip = myo_mk_gate_hold_tt
-		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 3 }
-			country_event = { id = flavor_myo.11 days = 20 }
-		}
-		ai_chance = { factor = 45 }
-	}
-
-	# Appease the wardens with Makai pact & talisman tribute (discounted if MKI >= 100 opinion)
-	option = {
-		name = flavor_myo.112.b
-		if = {
-			limit = { MKI = { has_opinion = { who = ROOT value = 100 } } }
-			add_treasury = -20
-		}
-		else = {
-			add_treasury = -60
-		}
+		add_treasury = -25
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 10
 		}
-		custom_tooltip = myo_mk_gate_pact_tt
-		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 2 }
-			country_event = { id = flavor_myo.11 days = 35 }
+		MKI = {
+			add_trust = {
+				who = ROOT
+				value = 10
+				mutual = yes
+			}
 		}
-		ai_chance = { factor = 40 }
+		custom_tooltip = myo_mk_s4_shinki_tt
+		custom_tooltip = myo_mk_ready_to_return_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 3 }
+			set_country_flag = myo_byakuren_rescued
+		}
+		ai_chance = { factor = 60 }
 	}
 
-	# Cut mooring cables early for a rough emergency lift-off
+	# Hold the deck with Unzan and Shou's guard while Ichirin pulls Byakuren aboard
+	option = {
+		name = flavor_myo.112.b
+		trigger = {
+			manpower = 1.5
+		}
+		add_manpower = -1.5
+		add_army_tradition = 10
+		custom_tooltip = myo_mk_s4_hold_tt
+		custom_tooltip = myo_mk_ready_to_return_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_score value = 2 }
+			set_country_flag = myo_byakuren_rescued
+		}
+		ai_chance = { factor = 35 }
+	}
+
+	# Hack through the mooring lines for a battered emergency lift-off (always available)
 	option = {
 		name = flavor_myo.112.c
 		add_treasury = -25
 		add_prestige = -10
-		custom_tooltip = myo_mk_gate_flee_tt
+		custom_tooltip = myo_mk_s4_flee_tt
+		custom_tooltip = myo_mk_ready_to_return_tt
 		hidden_effect = {
-			country_event = { id = flavor_myo.11 days = 85 }
+			set_country_flag = myo_byakuren_rescued
 		}
 		ai_chance = { factor = 15 }
 	}
