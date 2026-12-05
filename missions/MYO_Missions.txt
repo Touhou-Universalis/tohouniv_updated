@@ -125,7 +125,7 @@ MYO_shared_slot_1 = {
 				NOT = { unrest = 1 }
 			}
 			num_of_owned_provinces_with = {
-				value = 2
+				value = 3
 				OR = {
 					area = Myouren_state
 					area = Eastern_myouren_state
@@ -199,21 +199,8 @@ MYO_shared_slot_2 = {
 		icon = mission_myo_regent_who_stayed
 		required_missions = { }
 		position = 1
-		provinces_to_highlight = {
-			province_id = 4987
-		}
 		trigger = {
 			stability = 1
-			4987 = {
-				owned_by = ROOT
-				OR = {
-					has_building = temple
-					has_building = cathedral
-					has_building = barracks
-					has_building = training_fields
-					development = 27
-				}
-			}
 		}
 		effect = {
 			country_event_with_effect_insight = {
@@ -301,11 +288,7 @@ MYO_shared_slot_2 = {
 			}
 			4987 = {
 				owned_by = ROOT
-				development = 28
-				OR = {
-					has_building = temple
-					has_building = cathedral
-				}
+				development = 30
 			}
 		}
 		effect = {
@@ -472,18 +455,8 @@ MYO_shared_slot_3 = {
 		icon = mission_myo_unseal_the_saint
 		required_missions = { MYO_vow_of_the_disciples MYO_gates_of_hokkai MYO_sutra_of_deliverance }
 		position = 5
-		provinces_to_highlight = {
-			OR = {
-				province_id = 4987
-				province_id = 5204
-			}
-		}
 		trigger = {
-			owns = 4987
-			OR = {
-				is_at_war = no
-				5204 = { controlled_by = ROOT }
-			}
+			is_at_war = no
 		}
 		effect = {
 			country_event_with_effect_insight = {
@@ -524,7 +497,7 @@ MYO_shared_slot_4 = {
 					KOG = {
 						is_at_war = no
 						alliance_with = ROOT
-						has_opinion = { who = ROOT value = 125 }
+						has_opinion = { who = ROOT value = 150 }
 					}
 				}
 				AND = {
@@ -552,11 +525,12 @@ MYO_shared_slot_4 = {
 			5129 = {
 				country_or_non_sovereign_subject_holds = ROOT
 				OR = {
-					development = 19
+					development = 20
 					has_building = workshop
 					has_building = counting_house
 				}
 			}
+			treasury = 75
 			OR = {
 				NOT = { exists = KOG }
 				KOG = {
@@ -566,18 +540,8 @@ MYO_shared_slot_4 = {
 			}
 		}
 		effect = {
+			add_treasury = -75
 			5129 = {
-				if = {
-					limit = {
-						has_dlc = "Dharma"
-						province_has_center_of_trade_of_level = 1
-						NOT = { province_has_center_of_trade_of_level = 2 }
-					}
-					add_center_of_trade_level = 1
-				}
-				else = {
-					add_base_production = 2
-				}
 				add_or_upgrade_production_building = yes
 			}
 			add_country_modifier = {
@@ -695,7 +659,7 @@ MYO_shared_slot_5 = {
 					exists = NUE
 					NUE = {
 						is_at_war = no
-						has_opinion = { who = ROOT value = 125 }
+						has_opinion = { who = ROOT value = 150 }
 					}
 				}
 				owns = 5360
@@ -913,9 +877,7 @@ MYO_wrath_slot_1 = {
 		trigger = {
 			custom_trigger_tooltip = {
 				tooltip = myo_all_grimoire_schools_tt
-				has_country_flag = myo_grimoire_school_1
-				has_country_flag = myo_grimoire_school_2
-				has_country_flag = myo_grimoire_school_3
+				check_variable = { which = myo_grimoire_school_3_casts value = 2 }
 				check_variable = { which = myo_grimoire_total_casts value = 6 }
 			}
 			4987 = {
@@ -1006,11 +968,19 @@ MYO_wrath_slot_2 = {
 		trigger = {
 			OR = {
 				NOT = { exists = KOG }
-				KOG = { is_subject_of = ROOT NOT = { liberty_desire = 25 } }
+				KOG = {
+					is_subject_of = ROOT
+					has_opinion = { who = ROOT value = 190 }
+					trust = { who = ROOT value = 60 }
+				}
 			}
 			OR = {
 				NOT = { exists = NUE }
-				NUE = { is_subject_of = ROOT NOT = { liberty_desire = 25 } }
+				NUE = {
+					is_subject_of = ROOT
+					has_opinion = { who = ROOT value = 190 }
+					trust = { who = ROOT value = 60 }
+				}
 			}
 			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
 				value = 5
@@ -1352,16 +1322,60 @@ MYO_wrath_slot_3 = {
 		required_missions = { MYO_wrath_tear_the_gap_sage }
 		position = 11
 		provinces_to_highlight = {
-			superregion = gensokyo_superregion
-			NOT = { country_or_non_sovereign_subject_holds = ROOT }
+			OR = {
+				AND = {
+					OR = {
+						area = Myouren_state
+						area = Human_state
+						area = Northern_senkai
+						area = Hakurei_state
+						area = Moriya_state
+						area = Mayohiga_state
+					}
+					NOT = {
+						AND = {
+							owned_by = ROOT
+							is_core = ROOT
+						}
+					}
+				}
+				AND = {
+					superregion = gensokyo_superregion
+					NOT = { country_or_non_sovereign_subject_holds = ROOT }
+				}
+			}
 		}
 		trigger = {
-			4987 = { country_or_non_sovereign_subject_holds = ROOT }
-			4978 = { country_or_non_sovereign_subject_holds = ROOT }
-			5025 = { country_or_non_sovereign_subject_holds = ROOT }
-			4955 = { country_or_non_sovereign_subject_holds = ROOT }
-			4998 = { country_or_non_sovereign_subject_holds = ROOT }
-			4989 = { country_or_non_sovereign_subject_holds = ROOT }
+			Myouren_state = {
+				type = all
+				owned_by = ROOT
+				is_core = ROOT
+			}
+			Human_state = {
+				type = all
+				owned_by = ROOT
+				is_core = ROOT
+			}
+			Northern_senkai = {
+				type = all
+				owned_by = ROOT
+				is_core = ROOT
+			}
+			Hakurei_state = {
+				type = all
+				owned_by = ROOT
+				is_core = ROOT
+			}
+			Moriya_state = {
+				type = all
+				owned_by = ROOT
+				is_core = ROOT
+			}
+			Mayohiga_state = {
+				type = all
+				owned_by = ROOT
+				is_core = ROOT
+			}
 			num_of_provinces_owned_or_owned_by_non_sovereign_subjects_with = {
 				value = 65
 				superregion = gensokyo_superregion
@@ -1759,10 +1773,8 @@ MYO_wrath_slot_5 = {
 		required_missions = { MYO_wrath_breach_old_portal }
 		position = 7
 		trigger = {
-			OR = {
-				navy_size = 20
-				navy_size_percentage = 0.90
-			}
+			navy_size_percentage = 0.90
+			num_of_heavy_ship = 10
 		}
 		effect = {
 			add_country_modifier = {
@@ -2072,18 +2084,18 @@ MYO_harm_slot_1 = {
 		trigger = {
 			OR = {
 				NOT = { has_dlc = "Mandate of Heaven" }
-				harmony = 90
+				AND = {
+					harmony = 90
+					num_of_owned_provinces_with = {
+						value = 12
+						is_prosperous = yes
+					}
+				}
 			}
-			OR = {
-				num_of_owned_provinces_with = {
-					value = 8
-					is_prosperous = yes
-				}
-				development_in_provinces = {
-					value = 160
-					superregion = gensokyo_superregion
-					NOT = { devastation = 1 }
-				}
+			development_in_provinces = {
+				value = 300
+				superregion = gensokyo_superregion
+				NOT = { devastation = 1 }
 			}
 		}
 		effect = {
@@ -2723,23 +2735,21 @@ MYO_harm_slot_4 = {
 		required_missions = { MYO_unseal_the_saint }
 		position = 6
 		provinces_to_highlight = {
-			OR = {
-				province_id = 5183
-				province_id = 5360
-			}
+			area = Old_hakurei_shrine_state
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
 		}
 		trigger = {
 			OR = {
-				NOT = { exists = NUE }
-				NUE = { is_subject_of = ROOT NOT = { liberty_desire = 25 } }
-			}
-			OR = {
-				5183 = { country_or_non_sovereign_subject_holds = ROOT }
+				Old_hakurei_shrine_state = {
+					type = all
+					country_or_non_sovereign_subject_holds = ROOT
+				}
 				AND = {
 					exists = OKR
-					OR = {
-						alliance_with = OKR
-						OKR = { has_opinion = { who = ROOT value = 100 } }
+					alliance_with = OKR
+					OKR = {
+						has_opinion = { who = ROOT value = 100 }
+						trust = { who = ROOT value = 50 }
 					}
 				}
 			}
@@ -2945,8 +2955,12 @@ MYO_harm_slot_4 = {
 		position = 11
 		trigger = {
 			tag = ROH
-			mission_completed = MYO_harm_changan_white_horse
-			mission_completed = MYO_harm_under_the_bodhi_tree
+			total_development = 600
+			is_great_power = yes
+			OR = {
+				NOT = { has_dlc = "Mandate of Heaven" }
+				num_of_harmonized = 3
+			}
 		}
 		effect = {
 			add_country_modifier = {
