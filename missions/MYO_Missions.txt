@@ -253,10 +253,13 @@ MYO_shared_slot_2 = {
 				add_accepted_culture_or_dip_power = { culture = Gensokyo_human dip_reward = yes }
 			}
 			add_accepted_culture_or_dip_power = { culture = Tsukumogami_culture dip_reward = yes }
-			custom_tooltip = SEPERATOR_TOOLTIP
-			custom_tooltip = myo_free_disciple_integration_tt
-			hidden_effect = {
-				set_country_flag = myo_free_disciple_integration
+			add_country_modifier = {
+				name = myo_roof_for_outcasts_mod
+				duration = -1
+			}
+			add_country_modifier = {
+				name = myo_welcoming_temple_dip_mod
+				duration = 7300
 			}
 		}
 	}
@@ -524,13 +527,17 @@ MYO_shared_slot_4 = {
 		trigger = {
 			5129 = {
 				country_or_non_sovereign_subject_holds = ROOT
-				OR = {
-					development = 20
-					has_building = workshop
-					has_building = counting_house
+				development = 20
+			}
+			OR = {
+				treasury = 75
+				5129 = {
+					OR = {
+						has_building = workshop
+						has_building = counting_house
+					}
 				}
 			}
-			treasury = 75
 			OR = {
 				NOT = { exists = KOG }
 				KOG = {
@@ -540,13 +547,40 @@ MYO_shared_slot_4 = {
 			}
 		}
 		effect = {
-			add_treasury = -75
-			5129 = {
-				add_or_upgrade_production_building = yes
+			if = {
+				limit = {
+					5129 = {
+						OR = {
+							has_building = workshop
+							has_building = counting_house
+						}
+					}
+				}
+				5129 = {
+					add_base_production = 3
+				}
 			}
-			add_country_modifier = {
-				name = myo_tatara_forges_mod
-				duration = -1
+			else = {
+				add_treasury = -75
+				5129 = {
+					add_building = workshop
+				}
+			}
+			custom_tooltip = myo_kogasa_vassal_bellows_tt
+			5129 = {
+				add_province_modifier = {
+					name = myo_kogasa_bellows_prov
+					duration = -1
+				}
+			}
+			Eastern_myouren_state = {
+				limit = {
+					country_or_non_sovereign_subject_holds = ROOT
+				}
+				add_province_modifier = {
+					name = myo_eastern_myouren_forge_prov
+					duration = -1
+				}
 			}
 		}
 	}
@@ -562,7 +596,7 @@ MYO_shared_slot_4 = {
 			OR = {
 				AND = {
 					has_dlc = "Mandate of Heaven"
-					harmony = 65
+					harmony = 70
 				}
 				prestige = 35
 			}
@@ -647,7 +681,7 @@ MYO_shared_slot_5 = {
 	}
 
 	MYO_seeds_of_unknown_form = {
-		icon = mission_myo_pagoda_missing
+		icon = mission_myo_seeds_of_unknown_form
 		required_missions = { MYO_lights_over_mountain }
 		position = 2
 		provinces_to_highlight = {
