@@ -286,7 +286,7 @@ country_event = {
 		}
 		add_country_modifier = {
 			name = myo_seeds_unknown_mod
-			duration = -1
+			duration = 9125
 		}
 	}
 }
@@ -570,6 +570,46 @@ country_event = {
 			}
 		}
 		country_event = { id = flavor_myo.20 days = 120 }
+	}
+}
+
+# flavor_myo.13: The Sixty-Sixth Mask — Kokoro Vassalization (5,5)
+country_event = {
+	id = flavor_myo.13
+	title = flavor_myo.13.t
+	desc = flavor_myo.13.d
+	picture = TOUHOUTEMPLE_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = flavor_myo.13.a
+		if = {
+			limit = {
+				exists = KKO
+				KKO = { is_subject = no }
+			}
+			vassalize = KKO
+			KKO = {
+				add_liberty_desire = -25
+			}
+		}
+		else_if = {
+			limit = { KKO = { is_subject_of = ROOT } }
+			KKO = {
+				add_liberty_desire = -25
+			}
+			add_dip_power = 75
+		}
+		else = {
+			5136 = {
+				add_base_production = 2
+			}
+			add_dip_power = 75
+		}
+		add_country_modifier = {
+			name = myo_noh_stage_of_hope_mod
+			duration = -1
+		}
 	}
 }
 
@@ -1262,6 +1302,26 @@ country_event = {
 		add_government_reform = th_myo_asura_path_reform
 		give_claims = { area = Makai_area }
 		give_claims = { area = Makai_coast_state }
+		give_claims = { area = Northern_senkai }
+		give_claims = { area = Eastern_senkai }
+		give_claims = { area = Senkai_state }
+		5014 = {
+			if = {
+				limit = { NOT = { is_core = ROOT } NOT = { is_permanent_claim = ROOT } }
+				add_permanent_claim = ROOT
+			}
+		}
+		if = {
+			limit = {
+				exists = SNK
+				SNK = { NOT = { is_subject_of = ROOT } }
+			}
+			add_casus_belli = {
+				target = SNK
+				type = cb_th_myo_shatter_senkai
+				months = 240
+			}
+		}
 		hidden_effect = {
 			th_myo_add_dread_effect = { amount = 20 }
 			set_variable = { which = myo_arcane_charge value = 25 }
@@ -1396,17 +1456,189 @@ country_event = {
 	}
 }
 
-# flavor_myo.33: The Tyrant of the Sunflowers — Yuuka Duel or Old-Youkai Pact (2,8)
+# flavor_myo.33: The Tyrant of the Sunflowers — Peaceful Pact vs War Subjugation (2,8)
 country_event = {
 	id = flavor_myo.33
 	title = flavor_myo.33.t
-	desc = flavor_myo.33.d
+	desc = {
+		trigger = { has_country_flag = myo_yuuka_peaceful_route }
+		desc = flavor_myo.33.d_peace
+	}
+	desc = {
+		trigger = { NOT = { has_country_flag = myo_yuuka_peaceful_route } }
+		desc = flavor_myo.33.d_war
+	}
 	picture = YUUKA_IN_THE_GARDEN_eventPicture
 	is_triggered_only = yes
 
-	# Option A: Subjugation Duel (force route)
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = myo_yuuka_peaceful_route }
+					NOT = { has_country_flag = myo_yuuka_war_route }
+				}
+				if = {
+					limit = {
+						Perfect_cut_coast = {
+							type = all
+							OR = {
+								country_or_non_sovereign_subject_holds = ROOT
+								controlled_by = ROOT
+							}
+						}
+						5156 = {
+							OR = {
+								country_or_non_sovereign_subject_holds = ROOT
+								controlled_by = ROOT
+							}
+						}
+					}
+					set_country_flag = myo_yuuka_war_route
+				}
+				else = {
+					set_country_flag = myo_yuuka_peaceful_route
+				}
+			}
+		}
+	}
+
+	# Peaceful completion: Old-Youkai Pact (Yuuka advisor + historical friend with SFF)
+	option = {
+		name = flavor_myo.33.b
+		trigger = { has_country_flag = myo_yuuka_peaceful_route }
+		set_country_flag = myo_unlocked_yuuka_asura
+		define_advisor = {
+			type = th_advisor_yuuka_asura
+			name = "Yuuka Kazami"
+			skill = 3
+			discount = yes
+			female = yes
+			culture = Youkai
+			religion = ROOT
+		}
+		if = {
+			limit = { exists = SFF }
+			add_historical_friend = SFF
+			SFF = {
+				add_historical_friend = ROOT
+				add_opinion = {
+					who = ROOT
+					modifier = myo_yuuka_old_pact_op
+				}
+			}
+		}
+		th_myo_add_dread_effect = { amount = 15 }
+		ai_chance = { factor = 100 }
+	}
+
+	# War/conquest completion: Bind Sunflower Field as a loyal March
+	option = {
+		name = flavor_myo.33.c
+		trigger = {
+			NOT = { has_country_flag = myo_yuuka_peaceful_route }
+			OR = {
+				AND = {
+					exists = SFF
+					OR = {
+						SFF = { is_subject = no }
+						SFF = { is_subject_of = ROOT }
+					}
+				}
+				AND = {
+					NOT = { exists = SFF }
+					any_owned_province = {
+						OR = {
+							area = Perfect_cut_coast
+							province_id = 5156
+						}
+					}
+				}
+			}
+		}
+		set_country_flag = myo_unlocked_yuuka_asura
+		define_advisor = {
+			type = th_advisor_yuuka_asura
+			name = "Yuuka Kazami"
+			skill = 3
+			discount = yes
+			female = yes
+			culture = Youkai
+			religion = ROOT
+		}
+		if = {
+			limit = { exists = SFF }
+			if = {
+				limit = { war_with = SFF }
+				white_peace = SFF
+			}
+			if = {
+				limit = {
+					SFF = { NOT = { is_subject_of_type = march } }
+				}
+				create_march = SFF
+			}
+			SFF = {
+				add_liberty_desire = -50
+				add_opinion = {
+					who = ROOT
+					modifier = myo_yuuka_old_pact_op
+				}
+			}
+		}
+		else = {
+			hidden_effect = {
+				Perfect_cut_coast = {
+					limit = {
+						owned_by = ROOT
+						NOT = { is_core = SFF }
+					}
+					add_core = SFF
+				}
+				5156 = {
+					if = {
+						limit = {
+							owned_by = ROOT
+							NOT = { is_core = SFF }
+						}
+						add_core = SFF
+					}
+				}
+			}
+			release = SFF
+			create_march = SFF
+			SFF = {
+				add_liberty_desire = -50
+				add_opinion = {
+					who = ROOT
+					modifier = myo_yuuka_old_pact_op
+				}
+				hidden_effect = {
+					define_ruler = {
+						name = "Yuuka"
+						dynasty = "Kazami"
+						culture = Youkai
+						adm = 4
+						dip = 4
+						mil = 6
+						age = 20
+						claim = 100
+						female = yes
+					}
+					add_ruler_personality = immortal_personality
+					set_ruler_flag = touhou_character_ruler
+					set_ruler_flag = touhou_original_ruler
+				}
+			}
+		}
+		th_myo_add_dread_effect = { amount = 15 }
+		ai_chance = { factor = 50 }
+	}
+
+	# War/conquest completion: Keep her lands occupied / under direct rule
 	option = {
 		name = flavor_myo.33.a
+		trigger = { NOT = { has_country_flag = myo_yuuka_peaceful_route } }
 		set_country_flag = myo_unlocked_yuuka_asura
 		define_advisor = {
 			type = th_advisor_yuuka_asura
@@ -1422,41 +1654,6 @@ country_event = {
 			duration = 7300
 		}
 		th_myo_add_dread_effect = { amount = 20 }
-		ai_chance = { factor = 50 }
-	}
-
-	# Option B: Friendly Old-Youkai Pact (SFF becomes loyal March if independent)
-	option = {
-		name = flavor_myo.33.b
-		set_country_flag = myo_unlocked_yuuka_asura
-		define_advisor = {
-			type = th_advisor_yuuka_asura
-			name = "Yuuka Kazami"
-			skill = 3
-			discount = yes
-			female = yes
-			culture = Youkai
-			religion = ROOT
-		}
-		if = {
-			limit = {
-				exists = SFF
-				SFF = { is_subject = no }
-				NOT = { war_with = SFF }
-			}
-			create_march = SFF
-			SFF = {
-				add_liberty_desire = -50
-				add_opinion = {
-					who = ROOT
-					modifier = myo_yuuka_old_pact_op
-				}
-			}
-		}
-		else = {
-			add_dip_power = 100
-		}
-		th_myo_add_dread_effect = { amount = 15 }
 		ai_chance = { factor = 50 }
 	}
 }
@@ -1480,6 +1677,10 @@ country_event = {
 		hidden_effect = {
 			set_country_flag = myo_grimoire_school_3
 			set_country_flag = myo_upgraded_night_hunt_priv
+			if = {
+				limit = { NOT = { check_variable = { which = myo_grimoire_school_3_casts value = 1 } } }
+				set_variable = { which = myo_grimoire_school_3_casts value = 0 }
+			}
 			change_variable = { which = myo_arcane_mastery value = 25 }
 			th_myo_add_arcane_charge = { amount = 25 }
 		}
@@ -1488,7 +1689,7 @@ country_event = {
 	}
 }
 
-# flavor_myo.35: Curfew Over the Human Capital (3,7)
+# flavor_myo.35: Curfew Over the Human Capital (3,7) -> Launches Shrine Coalition Chain
 country_event = {
 	id = flavor_myo.35
 	title = flavor_myo.35.t
@@ -1498,15 +1699,15 @@ country_event = {
 
 	option = {
 		name = flavor_myo.35.a
-		give_claims = { area = Northern_senkai }
-		give_claims = { area = Eastern_senkai }
-		give_claims = { area = Senkai_state }
-		5014 = {
-			if = {
-				limit = { NOT = { is_core = ROOT } NOT = { is_permanent_claim = ROOT } }
-				add_permanent_claim = ROOT
-			}
-		}
+		give_claims = { area = Forest_coast_state }
+		give_claims = { area = Ran_state }
+		give_claims = { area = Eastern_mountains }
+		give_claims = { area = Mayohiga_state }
+		give_claims = { area = Hakurei_state }
+		give_claims = { area = Hakurei_peninsula_state }
+		give_claims = { area = Youkai_Mountains }
+		give_claims = { area = Moriya_state }
+		give_claims = { area = Moriya_coast_state }
 		custom_tooltip = myo_upgrade_dread_btn1_tt
 		hidden_effect = {
 			set_country_flag = myo_upgraded_dread_btn1
@@ -1521,10 +1722,37 @@ country_event = {
 			}
 		}
 		th_myo_add_dread_effect = { amount = 15 }
+		if = {
+			limit = { exists = HKR }
+			add_historical_rival = HKR
+			HKR = {
+				add_historical_rival = ROOT
+				add_opinion = {
+					who = ROOT
+					modifier = myo_curfew_human_capital_op
+				}
+			}
+		}
+		if = {
+			limit = { exists = MRY }
+			add_historical_rival = MRY
+			MRY = {
+				add_historical_rival = ROOT
+				add_opinion = {
+					who = ROOT
+					modifier = myo_curfew_human_capital_op
+				}
+			}
+		}
+		custom_tooltip = flavor_myo.35.a.tt
+		hidden_effect = {
+			set_country_flag = myo_shrine_coalition_brewing
+			country_event = { id = flavor_myo.41 days = 540 random = 180 }
+		}
 	}
 }
 
-# flavor_myo.36: Shatter Senkai -> The Shrine Maidens' Coalition Crisis (3,8)
+# flavor_myo.36: Shatter Senkai (3,6)
 country_event = {
 	id = flavor_myo.36
 	title = flavor_myo.36.t
@@ -1534,71 +1762,353 @@ country_event = {
 
 	option = {
 		name = flavor_myo.36.a
-		give_claims = { area = Forest_coast_state }
-		give_claims = { area = Ran_state }
-		give_claims = { area = Eastern_mountains }
-		give_claims = { area = Mayohiga_state }
-		give_claims = { area = Hakurei_state }
-		give_claims = { area = Hakurei_peninsula_state }
-		give_claims = { area = Youkai_Mountains }
-		give_claims = { area = Moriya_state }
-		give_claims = { area = Moriya_coast_state }
+		give_claims = { area = Human_state }
+		give_claims = { area = Kourindou_state }
 		add_country_modifier = {
 			name = myo_shattered_mausoleum_mod
 			duration = -1
 		}
-		custom_tooltip = flavor_myo.36.a.tt
+		add_manpower = 5
+		th_myo_add_dread_effect = { amount = 25 }
+	}
+}
+
+# flavor_myo.41: Shrine Coalition Chain Stage 2 — Rumors of the Shrines Preparing for War (1.5-2 yrs after Human Capital)
+country_event = {
+	id = flavor_myo.41
+	title = flavor_myo.41.t
+	desc = flavor_myo.41.d
+	picture = TEMPLE_COUNCIL_AT_DUSK_eventPicture
+	is_triggered_only = yes
+
+	trigger = {
+		has_country_flag = myo_path_wrath
+		NOT = { has_country_flag = myo_shrine_coalition_war_started }
+		OR = {
+			AND = {
+				exists = HKR
+				HKR = { is_subject = no NOT = { alliance_with = ROOT } }
+			}
+			AND = {
+				exists = MRY
+				MRY = { is_subject = no NOT = { alliance_with = ROOT } }
+			}
+			AND = {
+				exists = MHG
+				MHG = { is_subject = no NOT = { alliance_with = ROOT } }
+			}
+			AND = {
+				exists = NMG
+				NMG = { is_subject = no NOT = { alliance_with = ROOT } }
+			}
+		}
+	}
+
+	option = {
+		name = flavor_myo.41.a
+		add_yearly_manpower = 0.5
+		add_war_exhaustion = -2
+		custom_tooltip = flavor_myo.41.war_soon_tt
 		hidden_effect = {
+			country_event = { id = flavor_myo.42 days = 550 random = 545 }
+		}
+	}
+
+	option = {
+		name = flavor_myo.41.b
+		th_myo_add_dread_effect = { amount = 15 }
+		add_army_tradition = 10
+		custom_tooltip = flavor_myo.41.war_soon_tt
+		hidden_effect = {
+			country_event = { id = flavor_myo.42 days = 550 random = 545 }
+		}
+	}
+}
+
+# flavor_myo.42: Shrine Coalition Chain Stage 3 Dispatcher (hidden, 3-5 yrs after Human Capital)
+country_event = {
+	id = flavor_myo.42
+	title = flavor_myo.42.t
+	desc = flavor_myo.42.d
+	picture = MIKOS_FALL_eventPicture
+	hidden = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_country_flag = myo_path_wrath
+		NOT = { has_country_flag = myo_shrine_coalition_war_started }
+	}
+
+	immediate = {
+		save_global_event_target_as = myo_coalition_target
+		every_country = {
+			limit = { has_country_flag = myo_coalition_leader }
+			clr_country_flag = myo_coalition_leader
+		}
+		if = {
+			limit = {
+				exists = HKR
+				HKR = { th_myo_can_join_shrine_coalition = yes }
+			}
+			HKR = { country_event = { id = flavor_myo.43 } }
+		}
+		else_if = {
+			limit = {
+				exists = MRY
+				MRY = { th_myo_can_join_shrine_coalition = yes }
+			}
+			MRY = { country_event = { id = flavor_myo.43 } }
+		}
+		else_if = {
+			limit = {
+				exists = MHG
+				MHG = { th_myo_can_join_shrine_coalition = yes }
+			}
+			MHG = { country_event = { id = flavor_myo.43 } }
+		}
+		else_if = {
+			limit = {
+				exists = NMG
+				NMG = { th_myo_can_join_shrine_coalition = yes }
+			}
+			NMG = { country_event = { id = flavor_myo.43 } }
+		}
+		else = {
+			country_event = { id = flavor_myo.46 }
+		}
+	}
+
+	option = {
+		name = flavor_myo.42.a
+	}
+}
+
+# flavor_myo.43: Shrine Coalition Leader's Ultimatum (fires for HKR / MRY / MHG / NMG)
+country_event = {
+	id = flavor_myo.43
+	title = flavor_myo.43.t
+	desc = flavor_myo.43.d
+	picture = REIMU_eventPicture
+	is_triggered_only = yes
+
+	# Attack Myouren Temple together (90% AI chance; player can freely choose)
+	option = {
+		name = flavor_myo.43.a
+		custom_tooltip = flavor_myo.43.a.tt
+		hidden_effect = {
+			set_country_flag = myo_coalition_leader
+			save_global_event_target_as = myo_coalition_leader_target
+			# Forge emergency alliances with other eligible core shrines/guardians before war
 			if = {
-				limit = {
-					exists = HKR
-					HKR = { th_myo_can_lead_coalition = yes }
-				}
+				limit = { exists = HKR NOT = { tag = HKR } }
 				HKR = {
-					set_country_flag = myo_coalition_leader
 					if = {
 						limit = {
-							exists = MRY
-							MRY = { th_myo_can_lead_coalition = yes }
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+							ai = yes
 						}
-						create_alliance = MRY
-					}
-					if = {
-						limit = {
-							exists = MHG
-							MHG = { th_myo_can_lead_coalition = yes }
-						}
-						create_alliance = MHG
-					}
-					declare_war_with_cb = {
-						who = ROOT
-						casus_belli = cb_insult
+						if = { limit = { is_rival = ROOT } force_remove_rival = ROOT }
+						ROOT = { if = { limit = { is_rival = HKR } force_remove_rival = HKR } }
+						create_alliance = ROOT
 					}
 				}
 			}
-			else_if = {
-				limit = {
-					exists = MRY
-					MRY = { th_myo_can_lead_coalition = yes }
-				}
+			if = {
+				limit = { exists = MRY NOT = { tag = MRY } }
 				MRY = {
-					set_country_flag = myo_coalition_leader
 					if = {
 						limit = {
-							exists = MHG
-							MHG = { th_myo_can_lead_coalition = yes }
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+							ai = yes
 						}
-						create_alliance = MHG
+						if = { limit = { is_rival = ROOT } force_remove_rival = ROOT }
+						ROOT = { if = { limit = { is_rival = MRY } force_remove_rival = MRY } }
+						create_alliance = ROOT
 					}
-					declare_war_with_cb = {
-						who = ROOT
-						casus_belli = cb_insult
+				}
+			}
+			if = {
+				limit = { exists = MHG NOT = { tag = MHG } }
+				MHG = {
+					if = {
+						limit = {
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+							ai = yes
+						}
+						if = { limit = { is_rival = ROOT } force_remove_rival = ROOT }
+						ROOT = { if = { limit = { is_rival = MHG } force_remove_rival = MHG } }
+						create_alliance = ROOT
+					}
+				}
+			}
+			if = {
+				limit = { exists = NMG NOT = { tag = NMG } }
+				NMG = {
+					if = {
+						limit = {
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+							ai = yes
+						}
+						if = { limit = { is_rival = ROOT } force_remove_rival = ROOT }
+						ROOT = { if = { limit = { is_rival = NMG } force_remove_rival = NMG } }
+						create_alliance = ROOT
 					}
 				}
 			}
 		}
+		declare_war_with_cb = {
+			who = event_target:myo_coalition_target
+			casus_belli = cb_th_myo_shrine_coalition
+		}
+		hidden_effect = {
+			# Pull all eligible core shrine partners into the exact same offensive war on the same tick
+			if = {
+				limit = { exists = HKR NOT = { tag = HKR } }
+				HKR = {
+					if = {
+						limit = {
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+						}
+						if = {
+							limit = { ai = yes }
+							join_all_offensive_wars_of = ROOT
+						}
+						else = {
+							country_event = { id = flavor_myo.44 }
+						}
+					}
+				}
+			}
+			if = {
+				limit = { exists = MRY NOT = { tag = MRY } }
+				MRY = {
+					if = {
+						limit = {
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+						}
+						if = {
+							limit = { ai = yes }
+							join_all_offensive_wars_of = ROOT
+						}
+						else = {
+							country_event = { id = flavor_myo.44 }
+						}
+					}
+				}
+			}
+			if = {
+				limit = { exists = MHG NOT = { tag = MHG } }
+				MHG = {
+					if = {
+						limit = {
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+						}
+						if = {
+							limit = { ai = yes }
+							join_all_offensive_wars_of = ROOT
+						}
+						else = {
+							country_event = { id = flavor_myo.44 }
+						}
+					}
+				}
+			}
+			if = {
+				limit = { exists = NMG NOT = { tag = NMG } }
+				NMG = {
+					if = {
+						limit = {
+							th_myo_can_join_shrine_coalition = yes
+							NOT = { war_with = ROOT }
+						}
+						if = {
+							limit = { ai = yes }
+							join_all_offensive_wars_of = ROOT
+						}
+						else = {
+							country_event = { id = flavor_myo.44 }
+						}
+					}
+				}
+			}
+			event_target:myo_coalition_target = {
+				set_country_flag = myo_shrine_coalition_war_started
+				country_event = { id = flavor_myo.45 }
+			}
+		}
+		ai_chance = { factor = 90 }
+	}
+
+	# Stand down (fallback for human-controlled shrine; 10% AI chance)
+	option = {
+		name = flavor_myo.43.b
+		add_prestige = -15
+		hidden_effect = {
+			event_target:myo_coalition_target = {
+				country_event = { id = flavor_myo.46 }
+			}
+		}
+		ai_chance = { factor = 10 }
+	}
+}
+
+# flavor_myo.44: Partner Shrine Call to Arms (multiplayer fallback if partner is human-controlled)
+country_event = {
+	id = flavor_myo.44
+	title = flavor_myo.44.t
+	desc = flavor_myo.44.d
+	picture = REIMU_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = flavor_myo.44.a
+		create_alliance = event_target:myo_coalition_leader_target
+		join_all_offensive_wars_of = event_target:myo_coalition_leader_target
+		ai_chance = { factor = 90 }
+	}
+
+	option = {
+		name = flavor_myo.44.b
+		add_prestige = -10
+		ai_chance = { factor = 10 }
+	}
+}
+
+# flavor_myo.45: The Shrine Maidens' Coalition Strikes! (MYO war notification)
+country_event = {
+	id = flavor_myo.45
+	title = flavor_myo.45.t
+	desc = flavor_myo.45.d
+	picture = REIMU_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = flavor_myo.45.a
+		th_myo_add_dread_effect = { amount = 15 }
 		add_manpower = 5
-		th_myo_add_dread_effect = { amount = 25 }
+		custom_tooltip = flavor_myo.45.a.tt
+	}
+}
+
+# flavor_myo.46: The Shrines Hesitate (MYO notification if shrines stand down or none remain)
+country_event = {
+	id = flavor_myo.46
+	title = flavor_myo.46.t
+	desc = flavor_myo.46.d
+	picture = TEMPLE_COUNCIL_AT_DUSK_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = flavor_myo.46.a
+		th_myo_add_dread_effect = { amount = 15 }
+		add_prestige = 15
 	}
 }
 
@@ -1607,7 +2117,7 @@ country_event = {
 	id = flavor_myo.37
 	title = flavor_myo.37.t
 	desc = flavor_myo.37.d
-	picture = REIMUVSSANAE_eventPicture
+	picture = ASURA_BYAKUREN_eventPicture
 	is_triggered_only = yes
 
 	option = {
@@ -1660,6 +2170,43 @@ country_event = {
 		add_adm_power = 50
 		add_dip_power = 50
 		th_myo_add_dread_effect = { amount = 20 }
+	}
+}
+
+# flavor_myo.47: Reforging the Palanquin Dreadnought (3,11)
+country_event = {
+	id = flavor_myo.47
+	title = flavor_myo.47.t
+	desc = flavor_myo.47.d
+	picture = PALANQUIN_OF_THE_ASURA_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = flavor_myo.47.a
+		custom_tooltip = myo_palanquin_upgrade_50_tt
+		custom_tooltip = flavor_myo.47.a.tt
+		hidden_effect = {
+			set_country_flag = myo_palanquin_unlocked
+			set_country_flag = myo_palanquin_upgraded
+			th_myo_apply_airborne_palanquin = yes
+		}
+		th_myo_add_dread_effect = { amount = 15 }
+		add_prestige = 20
+		ai_chance = { factor = 70 }
+	}
+
+	option = {
+		name = flavor_myo.47.b
+		custom_tooltip = myo_palanquin_upgrade_50_tt
+		custom_tooltip = flavor_myo.47.b.tt
+		hidden_effect = {
+			set_country_flag = myo_palanquin_unlocked
+			set_country_flag = myo_palanquin_upgraded
+			th_myo_apply_stationary_palanquin = yes
+		}
+		add_prestige = 20
+		add_devotion = 15
+		ai_chance = { factor = 30 }
 	}
 }
 
@@ -2401,7 +2948,7 @@ country_event = {
 		}
 		add_country_modifier = {
 			name = myo_yamato_sanctuary_mod
-			duration = -1
+			duration = 9125
 		}
 		1832 = {
 			add_province_modifier = {
@@ -2464,6 +3011,10 @@ country_event = {
 		add_adm_power = 100
 		add_dip_power = 100
 		add_mil_power = 100
+		if = {
+			limit = { has_country_modifier = myo_jokhang_kinship_mod }
+			remove_country_modifier = myo_jokhang_kinship_mod
+		}
 		add_country_modifier = {
 			name = myo_sarnath_lumbini_mod
 			duration = -1
@@ -2490,6 +3041,10 @@ country_event = {
 			add_base_tax = 3
 			add_base_production = 3
 			add_base_manpower = 3
+		}
+		if = {
+			limit = { has_country_modifier = myo_sarnath_lumbini_mod }
+			remove_country_modifier = myo_sarnath_lumbini_mod
 		}
 		add_country_modifier = {
 			name = myo_bodh_gaya_awakening_mod
