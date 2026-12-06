@@ -211,7 +211,7 @@ country_event = {
 	id = flavor_myo.6
 	title = flavor_myo.6.t
 	desc = flavor_myo.6.d
-	picture = PAGODA_AT_KOURINDOU_eventPicture
+	picture = SHOU_eventPicture
 	is_triggered_only = yes
 
 	option = {
@@ -323,6 +323,7 @@ country_event = {
 				has_country_flag = myo_hokkai_diplo_route
 				AND = {
 					exists = MKI
+					alliance_with = MKI
 					NOT = { war_with = MKI }
 					MKI = { has_opinion = { who = ROOT value = 100 } }
 				}
@@ -335,6 +336,7 @@ country_event = {
 			NOT = { has_country_flag = myo_hokkai_diplo_route }
 			OR = {
 				NOT = { exists = MKI }
+				NOT = { alliance_with = MKI }
 				war_with = MKI
 				NOT = { MKI = { has_opinion = { who = ROOT value = 100 } } }
 			}
@@ -346,39 +348,36 @@ country_event = {
 
 	immediate = {
 		hidden_effect = {
-			set_variable = { which = myo_mk_score value = 0 }
-			clr_country_flag = myo_mk_shinki_guide
-			clr_country_flag = myo_mk_sutra_hull
-			clr_country_flag = myo_mk_brute_crossing
-			clr_country_flag = myo_mk_yumeko_ally
-			clr_country_flag = myo_mk_yumeko_parley
-			clr_country_flag = myo_mk_yumeko_fought
-			clr_country_flag = myo_mk_picked_sutra
-			clr_country_flag = myo_mk_picked_cautious
-			clr_country_flag = myo_mk_picked_force
+			set_variable = { which = myo_mk_mki_steps value = 0 }
+			set_variable = { which = myo_mk_risk_taken value = 0 }
+			set_variable = { which = myo_mk_risk_wins value = 0 }
+			set_variable = { which = myo_mk_risk_fails value = 0 }
+			set_variable = { which = myo_mk_risk_net value = 0 }
+			clr_country_flag = myo_mk_s1_mki
+			clr_country_flag = myo_mk_s1_risk_win
+			clr_country_flag = myo_mk_s1_risk_fail
+			clr_country_flag = myo_mk_s1_steady
+			clr_country_flag = myo_mk_s2_mki
+			clr_country_flag = myo_mk_s2_risk_win
+			clr_country_flag = myo_mk_s2_risk_fail
+			clr_country_flag = myo_mk_s2_steady
+			clr_country_flag = myo_mk_s3_mki
+			clr_country_flag = myo_mk_s3_risk_win
+			clr_country_flag = myo_mk_s3_risk_fail
+			clr_country_flag = myo_mk_s3_steady
 		}
 	}
 
-	# Petition Shinki's court for a miasma-ward guide (requires good Makai relations)
+	# Path 1: Makai Ally — Shinki's guides lead the Palanquin Ship through the miasma
 	option = {
 		name = flavor_myo.10.a
-		highlight = yes
 		trigger = {
 			exists = MKI
+			alliance_with = MKI
 			NOT = { war_with = MKI }
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = myo_hokkai_diplo_route_tt
-					has_country_flag = myo_hokkai_diplo_route
-				}
-				MKI = { has_opinion = { who = ROOT value = 100 } }
-			}
+			MKI = { has_opinion = { who = ROOT value = 100 } }
 		}
 		add_dip_power = -25
-		add_country_modifier = {
-			name = myo_hokkai_diplomatic_goodwill_mod
-			duration = 5475
-		}
 		MKI = {
 			add_opinion = {
 				who = ROOT
@@ -387,62 +386,64 @@ country_event = {
 		}
 		custom_tooltip = myo_mk_s1_shinki_tt
 		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 3 }
-			set_country_flag = myo_mk_shinki_guide
-			country_event = { id = flavor_myo.110 days = 85 }
+			change_variable = { which = myo_mk_mki_steps value = 1 }
+			set_country_flag = myo_mk_s1_mki
+			country_event = { id = flavor_myo.110 days = 70 }
 		}
-		ai_chance = { factor = 60 }
+		ai_chance = { factor = 70 }
 	}
 
-	# Inscribe Bishamonten's sutra-wards along the Palanquin hull
+	# Path 2: Risky — Ride the crimson storm straight through the miasma
 	option = {
 		name = flavor_myo.10.b
-		trigger = {
-			adm_power = 40
-			treasury = 50
-		}
-		add_adm_power = -40
-		add_treasury = -50
-		if = {
-			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = 5
-		}
-		custom_tooltip = myo_mk_s1_wards_tt
-		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 2 }
-			set_country_flag = myo_mk_sutra_hull
-			country_event = { id = flavor_myo.110 days = 100 }
+		random_list = {
+			60 = {
+				add_prestige = 5
+				custom_tooltip = myo_mk_s1_risk_win_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_wins value = 1 }
+					change_variable = { which = myo_mk_risk_net value = 1 }
+					set_country_flag = myo_mk_s1_risk_win
+					country_event = { id = flavor_myo.110 days = 70 }
+				}
+			}
+			40 = {
+				add_manpower = -1.5
+				add_prestige = -5
+				if = {
+					limit = { exists = MKI }
+					MKI = {
+						add_opinion = {
+							who = ROOT
+							modifier = myo_hokkai_trespass_op
+						}
+					}
+				}
+				custom_tooltip = myo_mk_s1_risk_fail_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_fails value = 1 }
+					change_variable = { which = myo_mk_risk_net value = -1 }
+					set_country_flag = myo_mk_s1_risk_fail
+					country_event = { id = flavor_myo.110 days = 100 }
+				}
+			}
 		}
 		ai_chance = { factor = 35 }
 	}
 
-	# Drive straight through Makai's corrosive miasma by force (always available)
+	# Path 3: Slow & Steady — Inscribe Bishamonten's sutra-wards and take a cautious detour
 	option = {
 		name = flavor_myo.10.c
-		add_manpower = -1.5
-		if = {
-			limit = { NOT = { has_country_flag = myo_hokkai_diplo_route } }
-			add_army_tradition_or_mil_power = { amount = 15 }
-		}
-		else = {
-			add_army_tradition = 5
-		}
-		if = {
-			limit = { exists = MKI }
-			MKI = {
-				add_opinion = {
-					who = ROOT
-					modifier = myo_hokkai_trespass_op
-				}
-			}
-		}
-		custom_tooltip = myo_mk_s1_force_tt
+		add_adm_power = -30
+		add_treasury = -40
+		custom_tooltip = myo_mk_s1_steady_tt
 		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 1 }
-			set_country_flag = myo_mk_brute_crossing
-			country_event = { id = flavor_myo.110 days = 120 }
+			set_country_flag = myo_mk_s1_steady
+			country_event = { id = flavor_myo.110 days = 135 }
 		}
-		ai_chance = { factor = 15 }
+		ai_chance = { factor = 45 }
 	}
 }
 
@@ -476,28 +477,48 @@ country_event = {
 			set_country_flag = myo_palanquin_unlocked
 			set_country_flag = myo_hokkai_unsealing_done
 			clr_country_flag = myo_hokkai_diplo_route
-			clr_country_flag = myo_mk_shinki_guide
-			clr_country_flag = myo_mk_sutra_hull
-			clr_country_flag = myo_mk_brute_crossing
-			clr_country_flag = myo_mk_yumeko_ally
-			clr_country_flag = myo_mk_yumeko_parley
-			clr_country_flag = myo_mk_yumeko_fought
-			clr_country_flag = myo_mk_picked_sutra
-			clr_country_flag = myo_mk_picked_cautious
-			clr_country_flag = myo_mk_picked_force
+			clr_country_flag = myo_mk_s1_mki
+			clr_country_flag = myo_mk_s1_risk_win
+			clr_country_flag = myo_mk_s1_risk_fail
+			clr_country_flag = myo_mk_s1_steady
+			clr_country_flag = myo_mk_s2_mki
+			clr_country_flag = myo_mk_s2_risk_win
+			clr_country_flag = myo_mk_s2_risk_fail
+			clr_country_flag = myo_mk_s2_steady
+			clr_country_flag = myo_mk_s3_mki
+			clr_country_flag = myo_mk_s3_risk_win
+			clr_country_flag = myo_mk_s3_risk_fail
+			clr_country_flag = myo_mk_s3_steady
 		}
 		th_myo_apply_stationary_palanquin = yes
 		if = {
 			limit = {
-				check_variable = { which = myo_mk_score value = 9 }
+				check_variable = { which = myo_mk_mki_steps value = 3 }
 			}
-			custom_tooltip = myo_mk_result_flawless_tt
+			custom_tooltip = myo_mk_result_makai_tt
+			if = {
+				limit = {
+					exists = MKI
+					NOT = { war_with = MKI }
+				}
+				add_historical_friend = MKI
+				MKI = {
+					add_historical_friend = ROOT
+					add_country_modifier = {
+						name = th_mki_covenant_of_hokkai_mod
+						duration = -1
+					}
+				}
+			}
+			add_country_modifier = {
+				name = myo_hokkai_shinki_blessing_mod
+				duration = 7300
+			}
 			add_prestige = 25
 			add_power_projection = {
 				type = mission_rewards_power_projection
-				amount = 15
+				amount = 20
 			}
-			add_army_tradition = 10
 			if = {
 				limit = { has_dlc = "Mandate of Heaven" }
 				add_harmony = 15
@@ -505,23 +526,48 @@ country_event = {
 		}
 		else_if = {
 			limit = {
-				check_variable = { which = myo_mk_score value = 5 }
+				check_variable = { which = myo_mk_risk_taken value = 2 }
+				check_variable = { which = myo_mk_risk_net value = 1 }
 			}
-			custom_tooltip = myo_mk_result_solid_tt
+			custom_tooltip = myo_mk_result_risk_win_tt
+			add_country_modifier = {
+				name = myo_hokkai_daring_triumph_mod
+				duration = 7300
+			}
 			add_prestige = 20
+			add_power_projection = {
+				type = mission_rewards_power_projection
+				amount = 15
+			}
+			add_army_tradition = 10
+		}
+		else_if = {
+			limit = {
+				check_variable = { which = myo_mk_risk_fails value = 1 }
+				NOT = { check_variable = { which = myo_mk_risk_net value = 1 } }
+			}
+			custom_tooltip = myo_mk_result_risk_fail_tt
+			add_country_modifier = {
+				name = myo_hokkai_battered_expedition_mod
+				duration = 3650
+			}
+			add_prestige = -10
+		}
+		else = {
+			custom_tooltip = myo_mk_result_steady_tt
+			add_country_modifier = {
+				name = myo_hokkai_steady_return_mod
+				duration = 3650
+			}
+			add_prestige = 15
 			add_power_projection = {
 				type = mission_rewards_power_projection
 				amount = 10
 			}
-			add_army_tradition = 5
 			if = {
 				limit = { has_dlc = "Mandate of Heaven" }
 				add_harmony = 5
 			}
-		}
-		else = {
-			custom_tooltip = myo_mk_result_hard_tt
-			add_prestige = 15
 		}
 		country_event = { id = flavor_myo.20 days = 120 }
 	}
@@ -862,11 +908,12 @@ country_event = {
 	desc = {
 		trigger = {
 			OR = {
-				has_country_flag = myo_mk_shinki_guide
+				has_country_flag = myo_mk_s1_mki
 				AND = {
 					exists = MKI
+					alliance_with = MKI
 					NOT = { war_with = MKI }
-					MKI = { has_opinion = { who = ROOT value = 125 } }
+					MKI = { has_opinion = { who = ROOT value = 100 } }
 				}
 			}
 		}
@@ -874,32 +921,64 @@ country_event = {
 	}
 	desc = {
 		trigger = {
-			NOT = { has_country_flag = myo_mk_shinki_guide }
-			OR = {
-				NOT = { exists = MKI }
-				war_with = MKI
-				NOT = { MKI = { has_opinion = { who = ROOT value = 125 } } }
+			NOT = { has_country_flag = myo_mk_s1_mki }
+			NOT = {
+				AND = {
+					exists = MKI
+					alliance_with = MKI
+					NOT = { war_with = MKI }
+					MKI = { has_opinion = { who = ROOT value = 100 } }
+				}
 			}
+			has_country_flag = myo_mk_s1_risk_win
 		}
-		desc = flavor_myo.110.d_hostile
+		desc = flavor_myo.110.d_risk_win
+	}
+	desc = {
+		trigger = {
+			NOT = { has_country_flag = myo_mk_s1_mki }
+			NOT = {
+				AND = {
+					exists = MKI
+					alliance_with = MKI
+					NOT = { war_with = MKI }
+					MKI = { has_opinion = { who = ROOT value = 100 } }
+				}
+			}
+			has_country_flag = myo_mk_s1_risk_fail
+		}
+		desc = flavor_myo.110.d_risk_fail
+	}
+	desc = {
+		trigger = {
+			NOT = { has_country_flag = myo_mk_s1_mki }
+			NOT = {
+				AND = {
+					exists = MKI
+					alliance_with = MKI
+					NOT = { war_with = MKI }
+					MKI = { has_opinion = { who = ROOT value = 100 } }
+				}
+			}
+			NOT = { has_country_flag = myo_mk_s1_risk_win }
+			NOT = { has_country_flag = myo_mk_s1_risk_fail }
+		}
+		desc = flavor_myo.110.d_steady
 	}
 	picture = YUMEKO_eventPicture
 	is_triggered_only = yes
 
-	# Accept Yumeko's escort and present temple offerings to Shinki (requires friendly Makai)
+	# Path 1: Makai Ally — Accept Yumeko's escort straight to Hokkai
 	option = {
 		name = flavor_myo.110.a
-		highlight = yes
 		trigger = {
 			exists = MKI
+			alliance_with = MKI
 			NOT = { war_with = MKI }
-			OR = {
-				alliance_with = MKI
-				MKI = { has_opinion = { who = ROOT value = 125 } }
-			}
+			MKI = { has_opinion = { who = ROOT value = 100 } }
 		}
-		add_treasury = -35
-		add_prestige = 10
+		add_treasury = -30
+		add_prestige = 5
 		MKI = {
 			add_opinion = {
 				who = ROOT
@@ -908,72 +987,64 @@ country_event = {
 		}
 		custom_tooltip = myo_mk_s2_yumeko_tt
 		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 3 }
-			set_country_flag = myo_mk_yumeko_ally
-			country_event = { id = flavor_myo.111 days = 85 }
+			change_variable = { which = myo_mk_mki_steps value = 1 }
+			set_country_flag = myo_mk_s2_mki
+			country_event = { id = flavor_myo.111 days = 70 }
 		}
-		ai_chance = { factor = 60 }
+		ai_chance = { factor = 70 }
 	}
 
-	# Parley with Yumeko as fellow loyal attendants
+	# Path 2: Risky — Challenge Yumeko's patrol and break through
 	option = {
 		name = flavor_myo.110.b
-		trigger = {
-			dip_power = 50
-		}
-		add_dip_power = -50
-		if = {
-			limit = {
-				exists = MKI
-				NOT = { war_with = MKI }
-				MKI = { has_opinion = { who = ROOT value = 50 } }
-			}
-			add_prestige = 5
-		}
-		else = {
-			add_treasury = -30
-		}
-		custom_tooltip = myo_mk_s2_parley_tt
-		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 2 }
-			set_country_flag = myo_mk_yumeko_parley
-			if = {
-				limit = {
-					exists = MKI
-					NOT = { war_with = MKI }
-					MKI = { has_opinion = { who = ROOT value = 50 } }
+		random_list = {
+			60 = {
+				add_army_tradition = 8
+				custom_tooltip = myo_mk_s2_risk_win_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_wins value = 1 }
+					change_variable = { which = myo_mk_risk_net value = 1 }
+					set_country_flag = myo_mk_s2_risk_win
+					country_event = { id = flavor_myo.111 days = 70 }
 				}
-				country_event = { id = flavor_myo.111 days = 95 }
 			}
-			else = {
-				country_event = { id = flavor_myo.111 days = 105 }
+			40 = {
+				add_manpower = -2
+				add_prestige = -5
+				if = {
+					limit = { exists = MKI }
+					MKI = {
+						add_opinion = {
+							who = ROOT
+							modifier = myo_hokkai_trespass_op
+						}
+					}
+				}
+				custom_tooltip = myo_mk_s2_risk_fail_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_fails value = 1 }
+					change_variable = { which = myo_mk_risk_net value = -1 }
+					set_country_flag = myo_mk_s2_risk_fail
+					country_event = { id = flavor_myo.111 days = 100 }
+				}
 			}
 		}
 		ai_chance = { factor = 35 }
 	}
 
-	# Duel Yumeko's patrol and force a path to Hokkai (always available)
+	# Path 3: Slow & Steady — Hold position and parley patiently with Yumeko
 	option = {
 		name = flavor_myo.110.c
-		add_manpower = -2
-		add_army_tradition = 8
-		add_prestige = -5
-		if = {
-			limit = { exists = MKI }
-			MKI = {
-				add_opinion = {
-					who = ROOT
-					modifier = myo_hokkai_trespass_op
-				}
-			}
-		}
-		custom_tooltip = myo_mk_s2_duel_tt
+		add_dip_power = -35
+		add_treasury = -30
+		custom_tooltip = myo_mk_s2_steady_tt
 		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 1 }
-			set_country_flag = myo_mk_yumeko_fought
-			country_event = { id = flavor_myo.111 days = 120 }
+			set_country_flag = myo_mk_s2_steady
+			country_event = { id = flavor_myo.111 days = 135 }
 		}
-		ai_chance = { factor = 15 }
+		ai_chance = { factor = 45 }
 	}
 }
 
@@ -1000,23 +1071,63 @@ country_event = {
 	picture = BYAKURENSCROLL_eventPicture
 	is_triggered_only = yes
 
-	# Canon Touhou 12 solution: harmonize the Jeweled Pagoda, Flying Vault fragments, and Sutra of Deliverance
+	# Path 1: Makai Ally — Yumeko and Shinki's ward-breakers steady Makai's ley-lines while Shou chants
 	option = {
 		name = flavor_myo.111.a
-		add_adm_power = -30
-		if = {
-			limit = {
-				OR = {
-					NUE = { is_subject_of = ROOT }
-					mission_completed = MYO_seeds_of_unknown_form
+		trigger = {
+			exists = MKI
+			alliance_with = MKI
+			NOT = { war_with = MKI }
+			MKI = { has_opinion = { who = ROOT value = 100 } }
+		}
+		add_adm_power = -20
+		custom_tooltip = myo_mk_s3_mki_tt
+		hidden_effect = {
+			change_variable = { which = myo_mk_mki_steps value = 1 }
+			set_country_flag = myo_mk_s3_mki
+			country_event = { id = flavor_myo.112 days = 70 }
+		}
+		ai_chance = { factor = 70 }
+	}
+
+	# Path 2: Risky — Overload the Jeweled Pagoda and crack all three rings at once
+	option = {
+		name = flavor_myo.111.b
+		random_list = {
+			60 = {
+				add_prestige = 5
+				custom_tooltip = myo_mk_s3_risk_win_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_wins value = 1 }
+					change_variable = { which = myo_mk_risk_net value = 1 }
+					set_country_flag = myo_mk_s3_risk_win
+					country_event = { id = flavor_myo.112 days = 70 }
 				}
 			}
-			add_prestige = 5
+			40 = {
+				add_manpower = -1.5
+				add_adm_power = -25
+				custom_tooltip = myo_mk_s3_risk_fail_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_fails value = 1 }
+					change_variable = { which = myo_mk_risk_net value = -1 }
+					set_country_flag = myo_mk_s3_risk_fail
+					country_event = { id = flavor_myo.112 days = 100 }
+				}
+			}
 		}
-		custom_tooltip = myo_mk_s3_sutra_tt
+		ai_chance = { factor = 35 }
+	}
+
+	# Path 3: Slow & Steady — Unwind the outer rune-anchors one by one
+	option = {
+		name = flavor_myo.111.c
+		add_adm_power = -35
+		custom_tooltip = myo_mk_s3_steady_tt
 		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 3 }
-			set_country_flag = myo_mk_picked_sutra
+			set_country_flag = myo_mk_s3_steady
 			if = {
 				limit = {
 					OR = {
@@ -1024,39 +1135,13 @@ country_event = {
 						mission_completed = MYO_seeds_of_unknown_form
 					}
 				}
-				country_event = { id = flavor_myo.112 days = 85 }
+				country_event = { id = flavor_myo.112 days = 115 }
 			}
 			else = {
-				country_event = { id = flavor_myo.112 days = 95 }
+				country_event = { id = flavor_myo.112 days = 135 }
 			}
 		}
-		ai_chance = { factor = 60 }
-	}
-
-	# Cautious approach: pry loose the outer rune-anchors one by one
-	option = {
-		name = flavor_myo.111.b
-		add_dip_power = -25
-		custom_tooltip = myo_mk_s3_cautious_tt
-		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 1 }
-			set_country_flag = myo_mk_picked_cautious
-			country_event = { id = flavor_myo.112 days = 105 }
-		}
-		ai_chance = { factor = 25 }
-	}
-
-	# Wrong approach: bombard the seal with cannon fire and raw demonic power (reflects off human exorcism wards)
-	option = {
-		name = flavor_myo.111.c
-		add_manpower = -1.5
-		add_prestige = -5
-		custom_tooltip = myo_mk_s3_force_tt
-		hidden_effect = {
-			set_country_flag = myo_mk_picked_force
-			country_event = { id = flavor_myo.112 days = 125 }
-		}
-		ai_chance = { factor = 15 }
+		ai_chance = { factor = 45 }
 	}
 }
 
@@ -1065,34 +1150,36 @@ country_event = {
 	id = flavor_myo.112
 	title = flavor_myo.112.t
 	desc = {
-		trigger = { has_country_flag = myo_mk_picked_sutra }
-		desc = flavor_myo.112.d_sutra
+		trigger = { has_country_flag = myo_mk_s3_mki }
+		desc = flavor_myo.112.d_mki
 	}
 	desc = {
-		trigger = { has_country_flag = myo_mk_picked_cautious }
-		desc = flavor_myo.112.d_cautious
+		trigger = { has_country_flag = myo_mk_s3_risk_win }
+		desc = flavor_myo.112.d_risk_win
 	}
 	desc = {
-		trigger = { has_country_flag = myo_mk_picked_force }
-		desc = flavor_myo.112.d_force
+		trigger = { has_country_flag = myo_mk_s3_risk_fail }
+		desc = flavor_myo.112.d_risk_fail
+	}
+	desc = {
+		trigger = {
+			NOT = { has_country_flag = myo_mk_s3_mki }
+			NOT = { has_country_flag = myo_mk_s3_risk_win }
+			NOT = { has_country_flag = myo_mk_s3_risk_fail }
+		}
+		desc = flavor_myo.112.d_steady
 	}
 	picture = SHINKI_eventPicture
 	is_triggered_only = yes
 
-	# Invoke Shinki's blessing and draw Byakuren out in harmony (requires friendly Makai)
+	# Path 1: Makai Ally — Invoke Shinki's blessing to calm the constructs and welcome Byakuren aboard
 	option = {
 		name = flavor_myo.112.a
-		highlight = yes
 		trigger = {
 			exists = MKI
+			alliance_with = MKI
 			NOT = { war_with = MKI }
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = myo_mk_yumeko_ally_tt
-					has_country_flag = myo_mk_yumeko_ally
-				}
-				MKI = { has_opinion = { who = ROOT value = 100 } }
-			}
+			MKI = { has_opinion = { who = ROOT value = 100 } }
 		}
 		add_treasury = -25
 		if = {
@@ -1109,40 +1196,53 @@ country_event = {
 		custom_tooltip = myo_mk_s4_shinki_tt
 		custom_tooltip = myo_mk_ready_to_return_tt
 		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 3 }
+			change_variable = { which = myo_mk_mki_steps value = 1 }
 			set_country_flag = myo_byakuren_rescued
 		}
-		ai_chance = { factor = 60 }
+		ai_chance = { factor = 70 }
 	}
 
-	# Hold the deck with Unzan and Shou's guard while Ichirin pulls Byakuren aboard
+	# Path 2: Risky — Charge the constructs head-on while Ichirin pulls Byakuren aboard
 	option = {
 		name = flavor_myo.112.b
-		trigger = {
-			manpower = 1.5
+		random_list = {
+			60 = {
+				add_army_tradition = 10
+				custom_tooltip = myo_mk_s4_risk_win_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_wins value = 1 }
+					change_variable = { which = myo_mk_risk_net value = 1 }
+					set_country_flag = myo_byakuren_rescued
+				}
+			}
+			40 = {
+				add_manpower = -2
+				add_prestige = -10
+				custom_tooltip = myo_mk_s4_risk_fail_tt
+				hidden_effect = {
+					change_variable = { which = myo_mk_risk_taken value = 1 }
+					change_variable = { which = myo_mk_risk_fails value = 1 }
+					change_variable = { which = myo_mk_risk_net value = -1 }
+					set_country_flag = myo_byakuren_rescued
+				}
+			}
 		}
-		add_manpower = -1.5
-		add_army_tradition = 10
-		custom_tooltip = myo_mk_s4_hold_tt
 		custom_tooltip = myo_mk_ready_to_return_tt
-		hidden_effect = {
-			change_variable = { which = myo_mk_score value = 2 }
-			set_country_flag = myo_byakuren_rescued
-		}
 		ai_chance = { factor = 35 }
 	}
 
-	# Hack through the mooring lines for a battered emergency lift-off (always available)
+	# Path 3: Slow & Steady — Raise a layered sutra barrier and withdraw methodically
 	option = {
 		name = flavor_myo.112.c
-		add_treasury = -25
-		add_prestige = -10
-		custom_tooltip = myo_mk_s4_flee_tt
+		add_treasury = -35
+		add_manpower = -1
+		custom_tooltip = myo_mk_s4_steady_tt
 		custom_tooltip = myo_mk_ready_to_return_tt
 		hidden_effect = {
 			set_country_flag = myo_byakuren_rescued
 		}
-		ai_chance = { factor = 15 }
+		ai_chance = { factor = 45 }
 	}
 }
 
@@ -1411,13 +1511,15 @@ country_event = {
 		hidden_effect = {
 			set_country_flag = myo_upgraded_dread_btn1
 		}
-		4978 = {
+		Human_state = {
+			limit = {
+				country_or_non_sovereign_subject_holds = ROOT
+			}
 			add_province_modifier = {
 				name = myo_hmc_curfew_prov
 				duration = -1
 			}
 		}
-		add_treasury = 100
 		th_myo_add_dread_effect = { amount = 15 }
 	}
 }
@@ -2645,7 +2747,7 @@ country_event = {
 	id = flavor_myo.84
 	title = flavor_myo.84.t
 	desc = flavor_myo.84.d
-	picture = KOGASA_COURTYARD_eventPicture
+	picture = KOGASA_NIGHT_RAIN_eventPicture
 
 	trigger = {
 		has_country_flag = myo_path_wrath
