@@ -2762,7 +2762,7 @@ country_event = {
 	}
 }
 
-# flavor_myo.54: Convert & Shelter the Village — DETERMINISTIC HMC Buddhist Vassalization (3,6)
+# flavor_myo.54: Convert & Shelter the Village — HMC Buddhist Conversion, Missionary Buff & Historical Friendship (3,6)
 country_event = {
 	id = flavor_myo.54
 	title = flavor_myo.54.t
@@ -2780,23 +2780,13 @@ country_event = {
 					HMC = { is_subject_of = ROOT }
 				}
 			}
-			if = {
-				limit = { HMC = { is_subject = no } }
-				vassalize = HMC
-			}
 			add_historical_friend = HMC
 			HMC = {
 				add_historical_friend = ROOT
-				add_liberty_desire = -25
 				change_religion = th_buddhist
-				every_owned_province = {
-					limit = {
-						OR = {
-							province_id = 4978
-							province_id = 4979
-						}
-					}
-					change_religion = th_buddhist
+				add_country_modifier = {
+					name = myo_hmc_lantern_mission_mod
+					duration = 7300
 				}
 			}
 		}
@@ -2817,7 +2807,7 @@ country_event = {
 	}
 }
 
-# flavor_myo.55: Ward the Northern Sunflowers (3,7)
+# flavor_myo.55: Ward the Northern Sunflowers — Stage 1: Protecting the Village Roads (3,7)
 country_event = {
 	id = flavor_myo.55
 	title = flavor_myo.55.t
@@ -2831,23 +2821,161 @@ country_event = {
 			name = myo_northern_lantern_watch_mod
 			duration = -1
 		}
-		custom_tooltip = myo_northern_watch_mp_tt
+		th_myo_add_enlightenment_effect = { amount = 5 }
+		custom_tooltip = myo_village_chain_step1_tt
 		hidden_effect = {
-			every_province = {
-				limit = {
-					OR = {
-						area = Human_state
-						area = Myouren_state
-					}
-					country_or_non_sovereign_subject_holds = ROOT
-				}
-				add_base_manpower = 2
-			}
+			set_country_flag = myo_village_shield_watch
+			country_event = { id = flavor_myo.76 days = 20 }
+		}
+		ai_chance = { factor = 50 }
+	}
+
+	option = {
+		name = flavor_myo.55.b
+		add_country_modifier = {
+			name = myo_northern_lantern_escort_mod
+			duration = -1
+		}
+		th_myo_add_enlightenment_effect = { amount = 5 }
+		custom_tooltip = myo_village_chain_step1_tt
+		hidden_effect = {
+			set_country_flag = myo_village_shield_escort
+			country_event = { id = flavor_myo.76 days = 20 }
+		}
+		ai_chance = { factor = 50 }
+	}
+}
+
+# flavor_myo.76: Ward the Northern Sunflowers — Stage 2: Keeping Human-Youkai Harmony (3,7 chain)
+country_event = {
+	id = flavor_myo.76
+	title = flavor_myo.76.t
+	desc = flavor_myo.76.d
+	picture = KYOUKO_IN_THE_VILLAGE_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = flavor_myo.76.a
+		if = {
+			limit = { has_dlc = "Mandate of Heaven" }
+			add_harmony = 10
+		}
+		else = {
+			add_prestige = 10
 		}
 		if = {
-			limit = { HMC = { is_subject_of = ROOT } }
+			limit = { exists = HMC }
 			HMC = {
-				every_owned_province = {
+				add_trust = {
+					who = ROOT
+					value = 10
+					mutual = yes
+				}
+			}
+		}
+		th_myo_add_enlightenment_effect = { amount = 5 }
+		custom_tooltip = myo_village_chain_step2_tt
+		hidden_effect = {
+			country_event = { id = flavor_myo.77 days = 25 }
+		}
+		ai_chance = { factor = 50 }
+	}
+
+	option = {
+		name = flavor_myo.76.b
+		add_years_of_income = -0.25
+		if = {
+			limit = { has_dlc = "Mandate of Heaven" }
+			add_harmony = 15
+		}
+		else = {
+			add_prestige = 15
+		}
+		if = {
+			limit = { exists = HMC }
+			HMC = {
+				add_trust = {
+					who = ROOT
+					value = 15
+					mutual = yes
+				}
+			}
+		}
+		th_myo_add_enlightenment_effect = { amount = 10 }
+		custom_tooltip = myo_village_chain_step2_tt
+		hidden_effect = {
+			country_event = { id = flavor_myo.77 days = 25 }
+		}
+		ai_chance = { factor = 50 }
+	}
+}
+
+# flavor_myo.77: Ward the Northern Sunflowers — Stage 3: The Village Chooses Its Protector (3,7 chain)
+country_event = {
+	id = flavor_myo.77
+	title = flavor_myo.77.t
+	desc = {
+		trigger = {
+			exists = HMC
+			OR = {
+				HMC = { is_subject = no }
+				HMC = { is_subject_of = ROOT }
+			}
+			NOT = { has_country_flag = myo_village_shield_escort }
+		}
+		desc = flavor_myo.77.d_hmc_watch
+	}
+	desc = {
+		trigger = {
+			exists = HMC
+			OR = {
+				HMC = { is_subject = no }
+				HMC = { is_subject_of = ROOT }
+			}
+			has_country_flag = myo_village_shield_escort
+		}
+		desc = flavor_myo.77.d_hmc_escort
+	}
+	desc = {
+		trigger = {
+			NOT = {
+				AND = {
+					exists = HMC
+					OR = {
+						HMC = { is_subject = no }
+						HMC = { is_subject_of = ROOT }
+					}
+				}
+			}
+		}
+		desc = flavor_myo.77.d_direct
+	}
+	picture = KEINE_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = flavor_myo.77.a
+		if = {
+			limit = {
+				exists = HMC
+				OR = {
+					HMC = { is_subject = no }
+					HMC = { is_subject_of = ROOT }
+				}
+			}
+			if = {
+				limit = { HMC = { is_subject = no } }
+				vassalize = HMC
+			}
+			if = {
+				limit = { NOT = { historical_friend_with = HMC } }
+				add_historical_friend = HMC
+				HMC = { add_historical_friend = ROOT }
+			}
+			HMC = {
+				add_liberty_desire = -25
+				if = {
+					limit = { NOT = { religion = th_buddhist } }
 					change_religion = th_buddhist
 				}
 			}
@@ -2859,11 +2987,40 @@ country_event = {
 						area = Human_state
 						area = Kourindou_state
 					}
+					NOT = { religion = th_buddhist }
 				}
 				change_religion = th_buddhist
 			}
+			add_dip_power = 50
 		}
-		th_myo_add_enlightenment_effect = { amount = 15 }
+		custom_tooltip = myo_northern_watch_mp_tt
+		hidden_effect = {
+			every_province = {
+				limit = {
+					OR = {
+						area = Human_state
+						area = Myouren_state
+					}
+					OR = {
+						country_or_non_sovereign_subject_holds = ROOT
+						AND = {
+							exists = HMC
+							owned_by = HMC
+							HMC = {
+								OR = {
+									is_subject = no
+									is_subject_of = ROOT
+								}
+							}
+						}
+					}
+				}
+				add_base_manpower = 2
+			}
+			clr_country_flag = myo_village_shield_watch
+			clr_country_flag = myo_village_shield_escort
+		}
+		th_myo_add_enlightenment_effect = { amount = 10 }
 	}
 }
 
