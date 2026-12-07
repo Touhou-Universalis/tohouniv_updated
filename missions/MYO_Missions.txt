@@ -2140,27 +2140,38 @@ MYO_harm_slot_1 = {
 		required_missions = { MYO_harm_echoes_at_dawn }
 		position = 8
 		provinces_to_highlight = {
-			province_id = 4987
+			OR = {
+				province_id = 4987
+				province_id = 4978
+			}
+			NOT = { country_or_non_sovereign_subject_holds = ROOT }
 		}
 		trigger = {
-			num_of_owned_provinces_with = {
-				value = 4
-				OR = {
-					has_building = courthouse
-					has_building = town_hall
-					has_building = workshop
-					has_building = counting_house
+			OR = {
+				4978 = { country_or_non_sovereign_subject_holds = ROOT }
+				AND = {
+					exists = HMC
+					HMC = { has_opinion = { who = ROOT value = 125 } }
 				}
 			}
-			4987 = {
-				owned_by = ROOT
-				development = 32
+			has_institution = renaissance
+			has_government_power = {
+				mechanic_type = th_myo_enlightenment_mechanic
+				power_type = th_myo_enlightenment_power
+				value = 45
+			}
+			custom_trigger_tooltip = {
+				tooltip = myo_terakoya_mentor_tt
+				OR = {
+					advisor = th_advisor_kyouko
+					th_has_dip_advisor_3 = yes
+				}
 			}
 		}
 		effect = {
-			add_country_modifier = {
-				name = myo_terakoya_sangha_mod
-				duration = -1
+			country_event_with_effect_insight = {
+				id = flavor_myo.52
+				effect = "custom_tooltip = MYO_harm_terakoya_benches_ev_tt"
 			}
 		}
 	}
@@ -2373,25 +2384,63 @@ MYO_harm_slot_2 = {
 		position = 8
 		provinces_to_highlight = {
 			OR = {
-				province_id = 5025
-				owned_by = SNK
+				AND = {
+					region = makai_region
+					NOT = { country_or_non_sovereign_subject_holds = ROOT }
+					OR = {
+						NOT = { country_or_non_sovereign_subject_holds = SNK }
+						NOT = {
+							SNK = {
+								OR = {
+									alliance_with = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+					}
+				}
+				AND = {
+					province_id = 5025
+					NOT = { country_or_non_sovereign_subject_holds = ROOT }
+					NOT = { owned_by = SNK }
+				}
 			}
 		}
 		trigger = {
 			is_at_war = no
-			prestige = 40
+			custom_trigger_tooltip = {
+				tooltip = myo_makai_pacified_tt
+				makai_region = {
+					type = all
+					OR = {
+						country_or_non_sovereign_subject_holds = ROOT
+						AND = {
+							country_or_non_sovereign_subject_holds = SNK
+							SNK = {
+								OR = {
+									alliance_with = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+					}
+				}
+			}
 			OR = {
 				AND = {
 					exists = SNK
 					SNK = {
 						is_subject = no
 						alliance_with = ROOT
-						has_opinion = { who = ROOT value = 185 }
+						has_opinion = { who = ROOT value = 180 }
 						trust = { who = ROOT value = 75 }
 					}
 				}
 				SNK = { is_subject_of = ROOT }
-				owns = 5025
+				AND = {
+					NOT = { exists = SNK }
+					owns = 5025
+				}
 			}
 		}
 		effect = {
