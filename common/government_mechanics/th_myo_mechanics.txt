@@ -245,3 +245,69 @@ th_myo_enlightenment_mechanic = {
 		}
 	}
 }
+
+########################################
+# PATH 2 (ROH): COURT OF THE TWO SAGES (180-Month / 15-Year Pendulum)
+########################################
+th_myo_two_sages_mechanic = {
+	available = {
+		always = yes
+	}
+
+	powers = {
+		th_myo_two_sages_power = {
+			gui = th_myo_two_sages_power_gui
+			show_before_interactions = yes
+			min = 0
+			max = 180
+			default = 0
+			base_monthly_growth = 0
+			reset_on_new_ruler = no
+			is_good = yes
+			# Byakuren's term sweeps 0 -> 180 (+1/month = exact 15 years) toward Miko's term
+			range_modifier = {
+				start_value = 0
+				end_value = 180
+				trigger = {
+					has_country_flag = roh_byakuren_ruling
+				}
+				modifier = {
+					monthly_th_myo_two_sages_power = 1
+				}
+			}
+			# Miko's term sweeps 180 -> 0 (-1/month = exact 15 years) back toward Byakuren's term
+			range_modifier = {
+				start_value = 0
+				end_value = 180
+				trigger = {
+					has_country_flag = roh_miko_ruling
+				}
+				modifier = {
+					monthly_th_myo_two_sages_power = -1
+				}
+			}
+			on_max_reached = {
+				if = {
+					limit = {
+						has_country_flag = roh_dual_rule_active
+						has_country_flag = roh_byakuren_ruling
+						NOT = { has_country_flag = roh_handover_pending }
+					}
+					set_country_flag = roh_handover_pending
+					country_event = { id = flavor_myo.70 }
+				}
+			}
+			on_min_reached = {
+				if = {
+					limit = {
+						has_country_flag = roh_dual_rule_active
+						has_country_flag = roh_miko_ruling
+						NOT = { has_country_flag = roh_handover_pending }
+					}
+					set_country_flag = roh_handover_pending
+					country_event = { id = flavor_myo.70 }
+				}
+			}
+		}
+	}
+}

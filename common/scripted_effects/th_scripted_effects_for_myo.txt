@@ -184,13 +184,16 @@ th_myo_yearly_pulse_effect = {
 			}
 		}
 	}
-	# Path 2 ROH 15-Year Alternating Dual-Sovereign Handover (5475 days)
+	# Path 2 ROH 15-Year Alternating Dual-Sovereign Handover fallback (when Two Sages mechanic is not active)
 	if = {
 		limit = {
 			tag = ROH
 			has_country_flag = roh_dual_rule_active
+			NOT = { has_government_mechanic = th_myo_two_sages_mechanic }
+			NOT = { has_country_flag = roh_handover_pending }
 			had_country_flag = { flag = roh_term_started days = 5475 }
 		}
+		set_country_flag = roh_handover_pending
 		country_event = { id = flavor_myo.70 }
 	}
 }
@@ -586,6 +589,7 @@ th_myo_record_grimoire_cast = {
 # PATH 2: ROH DUAL-SOVEREIGN TERM SWITCH HELPERS
 ########################################
 th_roh_activate_byakuren_term = {
+	clr_country_flag = roh_handover_pending
 	clr_country_flag = roh_miko_ruling
 	set_country_flag = roh_byakuren_ruling
 	clr_country_flag = roh_term_started
@@ -632,10 +636,19 @@ th_roh_activate_byakuren_term = {
 		add_ruler_personality = kind_hearted_personality
 		set_ruler_flag = touhou_character_ruler
 		set_ruler_flag = touhou_original_ruler
+		if = {
+			limit = { has_government_mechanic = th_myo_two_sages_mechanic }
+			set_government_power = {
+				mechanic_type = th_myo_two_sages_mechanic
+				power_type = th_myo_two_sages_power
+				value = 0
+			}
+		}
 	}
 }
 
 th_roh_activate_miko_term = {
+	clr_country_flag = roh_handover_pending
 	clr_country_flag = roh_byakuren_ruling
 	set_country_flag = roh_miko_ruling
 	clr_country_flag = roh_term_started
@@ -682,5 +695,13 @@ th_roh_activate_miko_term = {
 		add_ruler_personality = charismatic_negotiator_personality
 		set_ruler_flag = touhou_character_ruler
 		set_ruler_flag = touhou_original_ruler
+		if = {
+			limit = { has_government_mechanic = th_myo_two_sages_mechanic }
+			set_government_power = {
+				mechanic_type = th_myo_two_sages_mechanic
+				power_type = th_myo_two_sages_power
+				value = 180
+			}
+		}
 	}
 }
