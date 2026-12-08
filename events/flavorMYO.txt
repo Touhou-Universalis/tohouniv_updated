@@ -3185,7 +3185,7 @@ country_event = {
 	id = flavor_myo.92
 	title = flavor_myo.92.t
 	desc = flavor_myo.92.d
-	picture = COURTYARD_DEBATE_eventPicture
+	picture = CRACKS_IN_ROOF_eventPicture
 	fire_only_once = yes
 
 	trigger = {
@@ -3228,6 +3228,22 @@ country_event = {
 		hidden_effect = {
 			clr_country_flag = myo_ideological_clash_started
 			set_country_flag = myo_ideological_clash_started
+			random_owned_province = {
+				limit = { is_capital = no }
+				set_province_flag = myo_clash_start_target
+				save_event_target_as = myo_clash_start_prov_1
+			}
+			random_owned_province = {
+				limit = {
+					is_capital = no
+					NOT = { has_province_flag = myo_clash_start_target }
+				}
+				save_event_target_as = myo_clash_start_prov_2
+			}
+			every_owned_province = {
+				limit = { has_province_flag = myo_clash_start_target }
+				clr_province_flag = myo_clash_start_target
+			}
 		}
 	}
 
@@ -3242,12 +3258,21 @@ country_event = {
 		add_years_of_income = -2
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 25 }
+			SNK = { add_liberty_desire = 50 }
 		}
 		if = {
-			limit = { any_owned_province = { is_capital = no } }
-			random_owned_province = {
-				limit = { is_capital = no }
+			limit = {
+				has_saved_event_target = myo_clash_start_prov_1
+				has_saved_event_target = myo_clash_start_prov_2
+			}
+			event_target:myo_clash_start_prov_1 = {
+				add_devastation = 15
+				spawn_rebels = {
+					type = th_myo_sectarian_rebels
+					size = 3
+				}
+			}
+			event_target:myo_clash_start_prov_2 = {
 				add_devastation = 15
 				spawn_rebels = {
 					type = th_myo_sectarian_rebels
@@ -3255,11 +3280,21 @@ country_event = {
 				}
 			}
 		}
+		else_if = {
+			limit = { has_saved_event_target = myo_clash_start_prov_1 }
+			event_target:myo_clash_start_prov_1 = {
+				add_devastation = 15
+				spawn_rebels = {
+					type = th_myo_sectarian_rebels
+					size = 6
+				}
+			}
+		}
 		capital_scope = {
 			add_devastation = 10
 			spawn_rebels = {
 				type = th_myo_sectarian_rebels
-				size = 2
+				size = 4
 			}
 		}
 	}
@@ -3269,7 +3304,18 @@ country_event = {
 country_event = {
 	id = flavor_myo.61
 	title = flavor_myo.61.t
-	desc = flavor_myo.61.d
+	desc = {
+		trigger = {
+			has_country_flag = myo_discovered_miko_instigation
+		}
+		desc = flavor_myo.61.d_miko_admits
+	}
+	desc = {
+		trigger = {
+			NOT = { has_country_flag = myo_discovered_miko_instigation }
+		}
+		desc = flavor_myo.61.d
+	}
 	picture = FORGED_IN_DEBATE_eventPicture
 	is_triggered_only = yes
 
@@ -3326,17 +3372,18 @@ country_event = {
 
 	option = {
 		name = flavor_myo.62.b
-		add_prestige = -15
+		capital_scope = {
+			add_devastation = 10
+		}
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -12
+			add_harmony = 4
 		}
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 20 }
+			SNK = { add_liberty_desire = 12 }
 		}
 		random_owned_province = {
-			add_devastation = 15
 			spawn_rebels = {
 				type = th_myo_sectarian_rebels
 				size = 2
@@ -3349,18 +3396,19 @@ country_event = {
 		name = flavor_myo.62.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_years_of_income = -0.15
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 10
 		}
-		SNK = { add_liberty_desire = -15 }
 		th_myo_add_enlightenment_effect = { amount = 5 }
+		SNK = { add_liberty_desire = 5 }
 		ai_chance = { factor = 100 }
 	}
 }
@@ -3397,11 +3445,11 @@ country_event = {
 		name = flavor_myo.63.b
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -12
+			add_harmony = 4
 		}
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 20 }
+			SNK = { add_liberty_desire = 12 }
 		}
 		random_owned_province = {
 			spawn_rebels = {
@@ -3416,17 +3464,19 @@ country_event = {
 		name = flavor_myo.63.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_dip_power = -20
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 10
 		}
-		SNK = { add_liberty_desire = -15 }
+		th_myo_add_enlightenment_effect = { amount = 5 }
+		SNK = { add_liberty_desire = 5 }
 		ai_chance = { factor = 100 }
 	}
 }
@@ -3461,20 +3511,14 @@ country_event = {
 
 	option = {
 		name = flavor_myo.71.b
-		add_stability = -1
-		if = {
-			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -15
-		}
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 20 }
+			SNK = { add_liberty_desire = 12 }
 		}
 		random_owned_province = {
-			add_devastation = 15
 			spawn_rebels = {
 				type = th_myo_sectarian_rebels
-				size = 2
+				size = 3
 			}
 		}
 		ai_chance = { factor = 45 }
@@ -3484,18 +3528,19 @@ country_event = {
 		name = flavor_myo.71.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_mil_power = -20
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 12
 		}
-		SNK = { add_liberty_desire = -15 }
 		add_prestige = 10
+		SNK = { add_liberty_desire = 5 }
 		ai_chance = { factor = 100 }
 	}
 }
@@ -3505,7 +3550,7 @@ country_event = {
 	id = flavor_myo.72
 	title = flavor_myo.72.t
 	desc = flavor_myo.72.d
-	picture = COURTYARD_DEBATE_eventPicture
+	picture = TEN_DESIRES_FIVE_PRECEPTS_eventPicture
 	is_triggered_only = yes
 
 	trigger = {
@@ -3529,23 +3574,14 @@ country_event = {
 
 	option = {
 		name = flavor_myo.72.b
-		add_prestige = -20
-		if = {
-			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -15
-		}
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 20 }
-		}
-		add_country_modifier = {
-			name = myo_clash_curfew_resentment_mod
-			duration = 1095
+			SNK = { add_liberty_desire = 12 }
 		}
 		random_owned_province = {
 			spawn_rebels = {
 				type = th_myo_sectarian_rebels
-				size = 2
+				size = 3
 			}
 		}
 		ai_chance = { factor = 45 }
@@ -3555,18 +3591,19 @@ country_event = {
 		name = flavor_myo.72.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_dip_power = -25
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 12
 		}
-		SNK = { add_liberty_desire = -15 }
 		th_myo_add_enlightenment_effect = { amount = 10 }
+		SNK = { add_liberty_desire = 5 }
 		ai_chance = { factor = 100 }
 	}
 }
@@ -3576,7 +3613,7 @@ country_event = {
 	id = flavor_myo.73
 	title = flavor_myo.73.t
 	desc = flavor_myo.73.d
-	picture = GATES_OF_MYOUREN_eventPicture
+	picture = YOSHIKA_CEMETERY_eventPicture
 	is_triggered_only = yes
 
 	trigger = {
@@ -3586,19 +3623,16 @@ country_event = {
 	option = {
 		name = flavor_myo.73.a
 		add_years_of_income = -0.55
-		if = {
-			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -5
-		}
-		else = {
-			add_prestige = -10
-		}
 		random_owned_province = {
 			add_local_autonomy = 20
 		}
 		if = {
+			limit = { has_dlc = "Mandate of Heaven" }
+			add_harmony = 5
+		}
+		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = -15 }
+			SNK = { add_liberty_desire = -12 }
 		}
 		ai_chance = { factor = 55 }
 	}
@@ -3607,14 +3641,13 @@ country_event = {
 		name = flavor_myo.73.b
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -12
+			add_harmony = 4
 		}
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 20 }
+			SNK = { add_liberty_desire = 12 }
 		}
 		random_owned_province = {
-			add_devastation = 15
 			spawn_rebels = {
 				type = th_myo_sectarian_rebels
 				size = 2
@@ -3627,17 +3660,19 @@ country_event = {
 		name = flavor_myo.73.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_years_of_income = -0.15
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = 8
+			add_harmony = 10
 		}
-		SNK = { add_liberty_desire = -15 }
+		th_myo_add_enlightenment_effect = { amount = 5 }
+		SNK = { add_liberty_desire = 5 }
 		ai_chance = { factor = 100 }
 	}
 }
@@ -3672,14 +3707,13 @@ country_event = {
 
 	option = {
 		name = flavor_myo.78.b
-		add_army_tradition = -10
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -12
+			add_harmony = 3
 		}
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 20 }
+			SNK = { add_liberty_desire = 12 }
 		}
 		random_owned_province = {
 			spawn_rebels = {
@@ -3694,18 +3728,19 @@ country_event = {
 		name = flavor_myo.78.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_mil_power = -20
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 10
 		}
-		SNK = { add_liberty_desire = -15 }
 		add_army_tradition = 5
+		SNK = { add_liberty_desire = 5 }
 		ai_chance = { factor = 100 }
 	}
 }
@@ -3740,21 +3775,14 @@ country_event = {
 
 	option = {
 		name = flavor_myo.79.b
-		add_stability = -1
-		add_prestige = -15
-		if = {
-			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -12
-		}
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 20 }
+			SNK = { add_liberty_desire = 12 }
 		}
 		random_owned_province = {
-			add_devastation = 15
 			spawn_rebels = {
 				type = th_myo_sectarian_rebels
-				size = 2
+				size = 3
 			}
 		}
 		ai_chance = { factor = 45 }
@@ -3764,18 +3792,19 @@ country_event = {
 		name = flavor_myo.79.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_years_of_income = -0.20
-		add_adm_power = -15
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 12
 		}
-		SNK = { add_liberty_desire = -15 }
+		th_myo_add_enlightenment_effect = { amount = 5 }
+		SNK = { add_liberty_desire = 5 }
 		ai_chance = { factor = 100 }
 	}
 }
@@ -3809,14 +3838,10 @@ country_event = {
 
 	option = {
 		name = flavor_myo.74.b
-		add_prestige = -10
-		if = {
-			limit = { has_dlc = "Mandate of Heaven" }
-			add_harmony = -8
-		}
+		add_prestige = -5
 		if = {
 			limit = { SNK = { is_subject_of = ROOT } }
-			SNK = { add_liberty_desire = 15 }
+			SNK = { add_liberty_desire = 10 }
 		}
 		ai_chance = { factor = 35 }
 	}
@@ -3825,17 +3850,17 @@ country_event = {
 		name = flavor_myo.74.c
 		highlight = yes
 		trigger = {
+			stability = 1
+			advisor = th_advisor_futo
 			SNK = {
 				is_subject_of = ROOT
-				NOT = { liberty_desire = 15 }
+				NOT = { liberty_desire = 10 }
 			}
 		}
-		add_years_of_income = -0.15
 		if = {
 			limit = { has_dlc = "Mandate of Heaven" }
 			add_harmony = 15
 		}
-		SNK = { add_liberty_desire = -20 }
 		th_myo_add_enlightenment_effect = { amount = 10 }
 		add_prestige = 10
 		ai_chance = { factor = 100 }
@@ -4018,6 +4043,81 @@ country_event = {
 			}
 		}
 		ai_chance = { factor = 90 }
+	}
+}
+
+# flavor_myo.94: Disaster Rare Monthly Event — The Crown Prince's Spark (Miko's instigation uncovered)
+country_event = {
+	id = flavor_myo.94
+	title = flavor_myo.94.t
+	desc = flavor_myo.94.d
+	picture = CRACKS_IN_ROOF_eventPicture
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		has_disaster = th_myo_ideological_clash
+		SNK = { is_subject_of = ROOT }
+	}
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = myo_discovered_miko_instigation
+			if = {
+				limit = { any_owned_province = { is_capital = no } }
+				random_owned_province = {
+					limit = { is_capital = no }
+					save_event_target_as = myo_miko_instigation_prov
+				}
+			}
+			else = {
+				capital_scope = {
+					save_event_target_as = myo_miko_instigation_prov
+				}
+			}
+		}
+	}
+
+	option = {
+		name = flavor_myo.94.a
+		add_dip_power = -50
+		add_prestige = -10
+		if = {
+			limit = { has_dlc = "Mandate of Heaven" }
+			add_harmony = 8
+		}
+		if = {
+			limit = { SNK = { is_subject_of = ROOT } }
+			SNK = { add_liberty_desire = -10 }
+		}
+		event_target:myo_miko_instigation_prov = {
+			spawn_rebels = {
+				type = th_myo_sectarian_rebels
+				size = 5
+			}
+		}
+		ai_chance = { factor = 55 }
+	}
+
+	option = {
+		name = flavor_myo.94.b
+		add_prestige = 15
+		th_myo_add_enlightenment_effect = { amount = 10 }
+		if = {
+			limit = { has_dlc = "Mandate of Heaven" }
+			add_harmony = 4
+		}
+		if = {
+			limit = { SNK = { is_subject_of = ROOT } }
+			SNK = { add_liberty_desire = 20 }
+		}
+		event_target:myo_miko_instigation_prov = {
+			spawn_rebels = {
+				type = th_myo_sectarian_rebels
+				size = 5
+			}
+		}
+		ai_chance = { factor = 45 }
 	}
 }
 
